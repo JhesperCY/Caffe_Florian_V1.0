@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head
+    th:replace="~{fragments/layout :: head('Proveedores - Caffe Florian')}"
+  ></head>
+  <body>
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <header th:replace="~{fragments/layout :: navbar('proveedores')}"></header>
+
+    <main>
+      <div class="container mt-5 mb-5">
+        <h2 class="text-center mb-2">Nuestros Proveedores</h2>
+        <p class="text-center text-muted mb-5">
+          Trabajamos con productores y distribuidores de confianza para
+          garantizar la calidad de cada producto.
+        </p>
+
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card h-100 text-center p-3">
+              <i
+                class="fa-solid fa-mountain-sun fa-3x mb-3"
+                style="color: #4b2e2e"
+              ></i>
+              <h5>Finca El Paraiso</h5>
+              <p class="text-muted small">Quindio, Colombia</p>
+              <p>
+                Productores de cafe arabica cultivado entre 1500 y 1800 metros
+                de altitud, cosechado a mano.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card h-100 text-center p-3">
+              <i
+                class="fa-solid fa-wheat-awn fa-3x mb-3"
+                style="color: #4b2e2e"
+              ></i>
+              <h5>Molinos Andinos</h5>
+              <p class="text-muted small">Lima, Peru</p>
+              <p>
+                Proveedor de harinas y materia prima para nuestra reposteria
+                artesanal.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card h-100 text-center p-3">
+              <i class="fa-solid fa-cow fa-3x mb-3" style="color: #4b2e2e"></i>
+              <h5>Lacteos del Valle</h5>
+              <p class="text-muted small">Cajamarca, Peru</p>
+              <p>
+                Leche fresca y productos lacteos utilizados en nuestras bebidas
+                a base de cafe.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: carrito}"></div>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+  </body>
+</html>

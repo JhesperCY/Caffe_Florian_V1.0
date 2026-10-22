@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="modales">
+
+<div class="modal fade" id="modalCateringRecepciones" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+              <div class="modal-header bg-cafe-oscuro text-white">
+                <h5 class="modal-title"><i class="fa-solid fa-champagne-glasses me-2"></i>Catering para Recepciones</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <img src="/assets/img/catering-recepciones.svg" class="rounded mb-3 w-100"
+                  style="max-height:200px;object-fit:cover;" alt="catering recepciones">
+                <p class="text-muted">Servicio de cafe y postres pensado para bodas, aniversarios y celebraciones.
+                  Minimo 20 personas.</p>
+
+                <p class="fw-bold mb-2">Tipo de Servicio</p>
+                <ul class="list-group list-group-flush mb-3">
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_recepciones"
+                      id="servRecepcionesBasico" data-precio="10.00" checked
+                      onchange="actualizarTotalCatering('recepciones')">
+                    <label class="form-check-label flex-grow-1" for="servRecepcionesBasico">Solo Cafe</label>
+                    <span class="text-muted small">S/ 10.00 /persona</span>
+                  </li>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_recepciones"
+                      id="servRecepcionesMedio" data-precio="16.00" onchange="actualizarTotalCatering('recepciones')">
+                    <label class="form-check-label flex-grow-1" for="servRecepcionesMedio">Cafe + Postre</label>
+                    <span class="text-muted small">S/ 16.00 /persona</span>
+                  </li>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_recepciones"
+                      id="servRecepcionesPremium" data-precio="24.00" onchange="actualizarTotalCatering('recepciones')">
+                    <label class="form-check-label flex-grow-1" for="servRecepcionesPremium">Cafe + Postre
+                      Premium</label>
+                    <span class="text-muted small">S/ 24.00 /persona</span>
+                  </li>
+                </ul>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <p class="fw-bold mb-2">Postres (elige los que prefieras)</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-recepciones"
+                        type="checkbox" id="postreRecepciones1" data-etiqueta="Mini Alfajores"><label
+                        class="form-check-label" for="postreRecepciones1">Mini Alfajores</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-recepciones"
+                        type="checkbox" id="postreRecepciones2" data-etiqueta="Brownies Bite-size"><label
+                        class="form-check-label" for="postreRecepciones2">Brownies Bite-size</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-recepciones"
+                        type="checkbox" id="postreRecepciones3" data-etiqueta="Mini Cheesecakes"><label
+                        class="form-check-label" for="postreRecepciones3">Mini Cheesecakes</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-recepciones"
+                        type="checkbox" id="postreRecepciones4" data-etiqueta="Macarons"><label class="form-check-label"
+                        for="postreRecepciones4">Macarons</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-postre-recepciones"
+                        type="checkbox" id="postreRecepciones5" data-etiqueta="Galletas de Avena"><label
+                        class="form-check-label" for="postreRecepciones5">Galletas de Avena</label></div>
+
+                    <p class="fw-bold mb-2">Cafe(s)</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-recepciones"
+                        type="checkbox" id="cafeRecepciones1" data-etiqueta="Colombiano"><label class="form-check-label"
+                        for="cafeRecepciones1">Cafe Colombiano</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-recepciones"
+                        type="checkbox" id="cafeRecepciones2" data-etiqueta="Peruano"><label class="form-check-label"
+                        for="cafeRecepciones2">Cafe Peruano</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-recepciones"
+                        type="checkbox" id="cafeRecepciones3" data-etiqueta="Blend de la Casa"><label
+                        class="form-check-label" for="cafeRecepciones3">Blend de la Casa</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-cafe-recepciones"
+                        type="checkbox" id="cafeRecepciones4" data-etiqueta="Descafeinado"><label
+                        class="form-check-label" for="cafeRecepciones4">Descafeinado</label></div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <p class="fw-bold mb-2">Tipo(s) de Preparacion</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-recepciones"
+                        type="checkbox" id="prepRecepciones1" data-etiqueta="Espresso"><label class="form-check-label"
+                        for="prepRecepciones1">Espresso</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-recepciones"
+                        type="checkbox" id="prepRecepciones2" data-etiqueta="Filtrado V60"><label
+                        class="form-check-label" for="prepRecepciones2">Filtrado V60</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-recepciones"
+                        type="checkbox" id="prepRecepciones3" data-etiqueta="Prensa Francesa"><label
+                        class="form-check-label" for="prepRecepciones3">Prensa Francesa</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-prep-recepciones"
+                        type="checkbox" id="prepRecepciones4" data-etiqueta="Cold Brew"><label class="form-check-label"
+                        for="prepRecepciones4">Cold Brew</label></div>
+
+                    <p class="fw-bold mb-2">Restricciones Alimentarias</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-recepciones"
+                        type="checkbox" id="alergiaRecepciones1" data-etiqueta="Sin gluten"><label
+                        class="form-check-label" for="alergiaRecepciones1">Sin gluten</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-recepciones"
+                        type="checkbox" id="alergiaRecepciones2" data-etiqueta="Sin lactosa"><label
+                        class="form-check-label" for="alergiaRecepciones2">Sin lactosa</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-recepciones"
+                        type="checkbox" id="alergiaRecepciones3" data-etiqueta="Sin frutos secos"><label
+                        class="form-check-label" for="alergiaRecepciones3">Sin frutos secos</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-alergia-recepciones"
+                        type="checkbox" id="alergiaRecepciones4" data-etiqueta="Opcion vegana"><label
+                        class="form-check-label" for="alergiaRecepciones4">Opcion vegana</label></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Cantidad de Personas (minimo 20)</label>
+                  <input type="number" class="form-control" id="cateringPersonas_recepciones" value="20" min="20"
+                    oninput="actualizarTotalCatering('recepciones')">
+                </div>
+
+                <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
+                  <span><i class="fa-solid fa-calculator me-1"></i>Total estimado:</span>
+                  <strong id="totalCatering_recepciones">S/ 200.00</strong>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-agregar" data-bs-dismiss="modal"
+                  onclick="agregarCateringAlCarrito('recepciones', 'Catering Recepciones')">Agregar al carrito</button>
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+<div class="modal fade" id="modalCateringCorporativo" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+              <div class="modal-header bg-cafe-oscuro text-white">
+                <h5 class="modal-title"><i class="fa-solid fa-briefcase me-2"></i>Catering Corporativo / Reuniones</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <img src="/assets/img/catering-corporativo.svg" class="rounded mb-3 w-100"
+                  style="max-height:200px;object-fit:cover;" alt="catering corporativo">
+                <p class="text-muted">Pensado para reuniones de trabajo, capacitaciones y eventos de empresa. Minimo 15
+                  personas.</p>
+
+                <p class="fw-bold mb-2">Tipo de Servicio</p>
+                <ul class="list-group list-group-flush mb-3">
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_corporativo"
+                      id="servCorporativoBasico" data-precio="8.00" checked
+                      onchange="actualizarTotalCatering('corporativo')">
+                    <label class="form-check-label flex-grow-1" for="servCorporativoBasico">Solo Cafe</label>
+                    <span class="text-muted small">S/ 8.00 /persona</span>
+                  </li>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_corporativo"
+                      id="servCorporativoMedio" data-precio="14.00" onchange="actualizarTotalCatering('corporativo')">
+                    <label class="form-check-label flex-grow-1" for="servCorporativoMedio">Cafe + Postre</label>
+                    <span class="text-muted small">S/ 14.00 /persona</span>
+                  </li>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_corporativo"
+                      id="servCorporativoPremium" data-precio="20.00" onchange="actualizarTotalCatering('corporativo')">
+                    <label class="form-check-label flex-grow-1" for="servCorporativoPremium">Cafe + Postre
+                      Premium</label>
+                    <span class="text-muted small">S/ 20.00 /persona</span>
+                  </li>
+                </ul>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <p class="fw-bold mb-2">Postres (elige los que prefieras)</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-corporativo"
+                        type="checkbox" id="postreCorporativo1" data-etiqueta="Mini Alfajores"><label
+                        class="form-check-label" for="postreCorporativo1">Mini Alfajores</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-corporativo"
+                        type="checkbox" id="postreCorporativo2" data-etiqueta="Brownies Bite-size"><label
+                        class="form-check-label" for="postreCorporativo2">Brownies Bite-size</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-corporativo"
+                        type="checkbox" id="postreCorporativo3" data-etiqueta="Mini Cheesecakes"><label
+                        class="form-check-label" for="postreCorporativo3">Mini Cheesecakes</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-corporativo"
+                        type="checkbox" id="postreCorporativo4" data-etiqueta="Macarons"><label class="form-check-label"
+                        for="postreCorporativo4">Macarons</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-postre-corporativo"
+                        type="checkbox" id="postreCorporativo5" data-etiqueta="Galletas de Avena"><label
+                        class="form-check-label" for="postreCorporativo5">Galletas de Avena</label></div>
+
+                    <p class="fw-bold mb-2">Cafe(s)</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-corporativo"
+                        type="checkbox" id="cafeCorporativo1" data-etiqueta="Colombiano"><label class="form-check-label"
+                        for="cafeCorporativo1">Cafe Colombiano</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-corporativo"
+                        type="checkbox" id="cafeCorporativo2" data-etiqueta="Peruano"><label class="form-check-label"
+                        for="cafeCorporativo2">Cafe Peruano</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-corporativo"
+                        type="checkbox" id="cafeCorporativo3" data-etiqueta="Blend de la Casa"><label
+                        class="form-check-label" for="cafeCorporativo3">Blend de la Casa</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-cafe-corporativo"
+                        type="checkbox" id="cafeCorporativo4" data-etiqueta="Descafeinado"><label
+                        class="form-check-label" for="cafeCorporativo4">Descafeinado</label></div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <p class="fw-bold mb-2">Tipo(s) de Preparacion</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-corporativo"
+                        type="checkbox" id="prepCorporativo1" data-etiqueta="Espresso"><label class="form-check-label"
+                        for="prepCorporativo1">Espresso</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-corporativo"
+                        type="checkbox" id="prepCorporativo2" data-etiqueta="Filtrado V60"><label
+                        class="form-check-label" for="prepCorporativo2">Filtrado V60</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-corporativo"
+                        type="checkbox" id="prepCorporativo3" data-etiqueta="Prensa Francesa"><label
+                        class="form-check-label" for="prepCorporativo3">Prensa Francesa</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-prep-corporativo"
+                        type="checkbox" id="prepCorporativo4" data-etiqueta="Cold Brew"><label class="form-check-label"
+                        for="prepCorporativo4">Cold Brew</label></div>
+
+                    <p class="fw-bold mb-2">Restricciones Alimentarias</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-corporativo"
+                        type="checkbox" id="alergiaCorporativo1" data-etiqueta="Sin gluten"><label
+                        class="form-check-label" for="alergiaCorporativo1">Sin gluten</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-corporativo"
+                        type="checkbox" id="alergiaCorporativo2" data-etiqueta="Sin lactosa"><label
+                        class="form-check-label" for="alergiaCorporativo2">Sin lactosa</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-corporativo"
+                        type="checkbox" id="alergiaCorporativo3" data-etiqueta="Sin frutos secos"><label
+                        class="form-check-label" for="alergiaCorporativo3">Sin frutos secos</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-alergia-corporativo"
+                        type="checkbox" id="alergiaCorporativo4" data-etiqueta="Opcion vegana"><label
+                        class="form-check-label" for="alergiaCorporativo4">Opcion vegana</label></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Cantidad de Personas (minimo 15)</label>
+                  <input type="number" class="form-control" id="cateringPersonas_corporativo" value="15" min="15"
+                    oninput="actualizarTotalCatering('corporativo')">
+                </div>
+
+                <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
+                  <span><i class="fa-solid fa-calculator me-1"></i>Total estimado:</span>
+                  <strong id="totalCatering_corporativo">S/ 120.00</strong>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-agregar" data-bs-dismiss="modal"
+                  onclick="agregarCateringAlCarrito('corporativo', 'Catering Corporativo')">Agregar al carrito</button>
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+<div class="modal fade" id="modalCateringExposiciones" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+              <div class="modal-header bg-cafe-oscuro text-white">
+                <h5 class="modal-title"><i class="fa-solid fa-door-open me-2"></i>Catering para Exposiciones e
+                  Inauguraciones</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <img src="/assets/img/catering-exposiciones.svg" class="rounded mb-3 w-100"
+                  style="max-height:200px;object-fit:cover;" alt="catering exposiciones">
+                <p class="text-muted">Servicio de cafe para ferias, exposiciones de arte e inauguraciones. Minimo 30
+                  personas.</p>
+
+                <p class="fw-bold mb-2">Tipo de Servicio</p>
+                <ul class="list-group list-group-flush mb-3">
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_exposiciones"
+                      id="servExposicionesBasico" data-precio="9.00" checked
+                      onchange="actualizarTotalCatering('exposiciones')">
+                    <label class="form-check-label flex-grow-1" for="servExposicionesBasico">Solo Cafe</label>
+                    <span class="text-muted small">S/ 9.00 /persona</span>
+                  </li>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_exposiciones"
+                      id="servExposicionesMedio" data-precio="15.00" onchange="actualizarTotalCatering('exposiciones')">
+                    <label class="form-check-label flex-grow-1" for="servExposicionesMedio">Cafe + Postre</label>
+                    <span class="text-muted small">S/ 15.00 /persona</span>
+                  </li>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <input class="form-check-input mt-0" type="radio" name="servicioCatering_exposiciones"
+                      id="servExposicionesPremium" data-precio="22.00"
+                      onchange="actualizarTotalCatering('exposiciones')">
+                    <label class="form-check-label flex-grow-1" for="servExposicionesPremium">Cafe + Postre
+                      Premium</label>
+                    <span class="text-muted small">S/ 22.00 /persona</span>
+                  </li>
+                </ul>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <p class="fw-bold mb-2">Postres (elige los que prefieras)</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-exposiciones"
+                        type="checkbox" id="postreExposiciones1" data-etiqueta="Mini Alfajores"><label
+                        class="form-check-label" for="postreExposiciones1">Mini Alfajores</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-exposiciones"
+                        type="checkbox" id="postreExposiciones2" data-etiqueta="Brownies Bite-size"><label
+                        class="form-check-label" for="postreExposiciones2">Brownies Bite-size</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-exposiciones"
+                        type="checkbox" id="postreExposiciones3" data-etiqueta="Mini Cheesecakes"><label
+                        class="form-check-label" for="postreExposiciones3">Mini Cheesecakes</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-postre-exposiciones"
+                        type="checkbox" id="postreExposiciones4" data-etiqueta="Macarons"><label
+                        class="form-check-label" for="postreExposiciones4">Macarons</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-postre-exposiciones"
+                        type="checkbox" id="postreExposiciones5" data-etiqueta="Galletas de Avena"><label
+                        class="form-check-label" for="postreExposiciones5">Galletas de Avena</label></div>
+
+                    <p class="fw-bold mb-2">Cafe(s)</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-exposiciones"
+                        type="checkbox" id="cafeExposiciones1" data-etiqueta="Colombiano"><label
+                        class="form-check-label" for="cafeExposiciones1">Cafe Colombiano</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-exposiciones"
+                        type="checkbox" id="cafeExposiciones2" data-etiqueta="Peruano"><label class="form-check-label"
+                        for="cafeExposiciones2">Cafe Peruano</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-cafe-exposiciones"
+                        type="checkbox" id="cafeExposiciones3" data-etiqueta="Blend de la Casa"><label
+                        class="form-check-label" for="cafeExposiciones3">Blend de la Casa</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-cafe-exposiciones"
+                        type="checkbox" id="cafeExposiciones4" data-etiqueta="Descafeinado"><label
+                        class="form-check-label" for="cafeExposiciones4">Descafeinado</label></div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <p class="fw-bold mb-2">Tipo(s) de Preparacion</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-exposiciones"
+                        type="checkbox" id="prepExposiciones1" data-etiqueta="Espresso"><label class="form-check-label"
+                        for="prepExposiciones1">Espresso</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-exposiciones"
+                        type="checkbox" id="prepExposiciones2" data-etiqueta="Filtrado V60"><label
+                        class="form-check-label" for="prepExposiciones2">Filtrado V60</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-prep-exposiciones"
+                        type="checkbox" id="prepExposiciones3" data-etiqueta="Prensa Francesa"><label
+                        class="form-check-label" for="prepExposiciones3">Prensa Francesa</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-prep-exposiciones"
+                        type="checkbox" id="prepExposiciones4" data-etiqueta="Cold Brew"><label class="form-check-label"
+                        for="prepExposiciones4">Cold Brew</label></div>
+
+                    <p class="fw-bold mb-2">Restricciones Alimentarias</p>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-exposiciones"
+                        type="checkbox" id="alergiaExposiciones1" data-etiqueta="Sin gluten"><label
+                        class="form-check-label" for="alergiaExposiciones1">Sin gluten</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-exposiciones"
+                        type="checkbox" id="alergiaExposiciones2" data-etiqueta="Sin lactosa"><label
+                        class="form-check-label" for="alergiaExposiciones2">Sin lactosa</label></div>
+                    <div class="form-check mb-1"><input class="form-check-input catering-alergia-exposiciones"
+                        type="checkbox" id="alergiaExposiciones3" data-etiqueta="Sin frutos secos"><label
+                        class="form-check-label" for="alergiaExposiciones3">Sin frutos secos</label></div>
+                    <div class="form-check mb-3"><input class="form-check-input catering-alergia-exposiciones"
+                        type="checkbox" id="alergiaExposiciones4" data-etiqueta="Opcion vegana"><label
+                        class="form-check-label" for="alergiaExposiciones4">Opcion vegana</label></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Cantidad de Personas (minimo 30)</label>
+                  <input type="number" class="form-control" id="cateringPersonas_exposiciones" value="30" min="30"
+                    oninput="actualizarTotalCatering('exposiciones')">
+                </div>
+
+                <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
+                  <span><i class="fa-solid fa-calculator me-1"></i>Total estimado:</span>
+                  <strong id="totalCatering_exposiciones">S/ 270.00</strong>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-agregar" data-bs-dismiss="modal"
+                  onclick="agregarCateringAlCarrito('exposiciones', 'Catering Exposiciones')">Agregar al
+                  carrito</button>
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+</th:block>
+</body>
+</html>

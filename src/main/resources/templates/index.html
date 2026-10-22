@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('inicio')}"></header>
+
+<main>
+    <section>
+      <div id="carouselFlorian" class="carousel slide carousel-split" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#carouselFlorian" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#carouselFlorian" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#carouselFlorian" data-bs-slide-to="2"></button>
+          <button type="button" data-bs-target="#carouselFlorian" data-bs-slide-to="3"></button>
+        </div>
+
+        <div class="carousel-inner">
+
+          <div class="carousel-item active">
+            <a href="/catalogo?categoria=cafe-grano" class="carousel-link">
+              <div class="row g-0 h-100 position-relative">
+                <div class="col-md-6 carousel-img" style="background-image:url('/assets/img/cafe-tueste-oscuro-1kg.jpg');"></div>
+                <div class="col-md-6 carousel-video-wrap">
+                  <video class="carousel-video" autoplay muted loop playsinline>
+                    <source src="/assets/video/oferta.mp4" type="video/mp4">
+                  </video>
+                </div>
+                <div class="carousel-overlay-left"></div>
+                <div class="carousel-caption-custom">
+                  <span class="badge bg-cafe mb-2">Nuestro Origen</span>
+                  <h2>Cafe en Grano y Molido</h2>
+                  <p>Granos seleccionados de Colombia, listos para tu hogar.</p>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="carousel-item">
+            <a href="/catalogo?categoria=maquinas" class="carousel-link">
+              <div class="row g-0 h-100 position-relative">
+                <div class="col-md-6 carousel-img" style="background-image:url('/assets/img/moledor-manual.jpg');"></div>
+                <div class="col-md-6 carousel-video-wrap">
+                  <video class="carousel-video" autoplay muted loop playsinline>
+                    <source src="/assets/video/maquinas.mp4" type="video/mp4">
+                  </video>
+                </div>
+                <div class="carousel-overlay-left"></div>
+                <div class="carousel-caption-custom">
+                  <span class="badge bg-cafe mb-2">Para tu Hogar</span>
+                  <h2>Maquinas y Accesorios</h2>
+                  <p>Cafeteras, moledores y todo lo necesario para preparar tu cafe.</p>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="carousel-item">
+            <a href="/catalogo?categoria=kits-regalo" class="carousel-link">
+              <div class="row g-0 h-100 position-relative">
+                <div class="col-md-6 carousel-img" style="background-image:url('/assets/img/caja-regalo-premium.svg');"></div>
+                <div class="col-md-6 carousel-video-wrap">
+                  <video class="carousel-video" autoplay muted loop playsinline>
+                    <source src="/assets/video/kits.mp4" type="video/mp4">
+                  </video>
+                </div>
+                <div class="carousel-overlay-left"></div>
+                <div class="carousel-caption-custom">
+                  <span class="badge bg-cafe mb-2">El Regalo Ideal</span>
+                  <h2>Kits de Regalo</h2>
+                  <p>Combos listos para sorprender a quien mas quieres.</p>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="carousel-item">
+            <a href="/catalogo?categoria=catering" class="carousel-link">
+              <div class="row g-0 h-100 position-relative">
+                <div class="col-md-6 carousel-img" style="background-image:url('/assets/img/catering-corporativo.svg');"></div>
+                <div class="col-md-6 carousel-video-wrap">
+                  <video class="carousel-video" autoplay muted loop playsinline>
+                    <source src="/assets/video/catering.mp4" type="video/mp4">
+                  </video>
+                </div>
+                <div class="carousel-overlay-left"></div>
+                <div class="carousel-caption-custom">
+                  <span class="badge bg-cafe mb-2">Para tu Evento</span>
+                  <h2>Catering Caffe Florian</h2>
+                  <p>Cafe y postres para recepciones, empresas y exposiciones.</p>
+                </div>
+              </div>
+            </a>
+          </div>
+
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselFlorian" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselFlorian" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <div class="container my-5">
+        <div class="row justify-content-center g-4 menu-categorias">
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=cafe-grano" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-mug-hot"></i></span>
+              <span class="categoria-texto">Cafe en Grano</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=maquinas" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-gear"></i></span>
+              <span class="categoria-texto">Maquinas y Accesorios</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=souvenirs" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-shirt"></i></span>
+              <span class="categoria-texto">Souvenirs</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=postres-mayor" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-cookie"></i></span>
+              <span class="categoria-texto">Postres al por Mayor</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=kits-regalo" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-gift"></i></span>
+              <span class="categoria-texto">Kits de Regalo</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=capsulas" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-capsules"></i></span>
+              <span class="categoria-texto">Capsulas</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=suscripcion" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-calendar-check"></i></span>
+              <span class="categoria-texto">Suscripcion Mensual</span>
+            </a>
+          </div>
+
+          <div class="col-6 col-md-3 d-flex justify-content-center">
+            <a href="/catalogo?categoria=catering" class="categoria-pill">
+              <span class="categoria-icono"><i class="fa-solid fa-utensils"></i></span>
+              <span class="categoria-texto">Catering</span>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- origne -->
+    <section class="py-5">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="text-uppercase text-cafe small mb-2">Nuestro Origen</p>
+            <h2>El Cafe que Elegimos para Ti</h2>
+            <p>Seleccionamos cuidadosamente granos 100% colombianos, cultivados en las montañas del Eje Cafetero, donde
+              el clima y la altitud crean condiciones ideales para un cafe de sabor excepcional.</p>
+            <p>Trabajamos directamente con pequeños productores que cosechan a mano cada grano, garantizando calidad
+              constante y comercio justo para las familias caficultoras.</p>
+            <a href="/nosotros" class="btn btn-cafe">Conoce mas de nuestra historia</a>
+          </div>
+          <div class="col-md-6">
+            <div class="collage-cafe">
+              <img src="/assets/img/origen-1.jpg" class="collage-img collage-img-1" alt="grano de cafe">
+              <img src="/assets/img/origen-2.jpg" class="collage-img collage-img-2" alt="finca cafetera">
+              <img src="/assets/img/origen-3.webp" class="collage-img collage-img-3" alt="tueste de cafe">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- favoriros
+    <section class="py-5 bg-light">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-4 mb-4 mb-md-0">
+            <p class="text-uppercase text-cafe small mb-2">Favoritos de la casa</p>
+            <h2>Nuestros Productos Estrella</h2>
+            <p>Los preferidos de nuestros clientes, elegidos por su sabor y calidad.</p>
+            <a href="/catalogo" class="btn btn-outline-dark">Ver todos</a>
+          </div>
+          <div class="col-md-8">
+            <div class="row g-3">
+
+              <div class="col-4">
+                <div class="producto-estrella">
+                  <img src="/assets/img/cappuccino.jpg" alt="cappuccino">
+                  <p class="mb-0 mt-2 small fw-medium">Cappuccino</p>
+                  <p class="mb-0 small text-muted">S/ 9.00</p>
+                </div>
+              </div>
+
+              <div class="col-4">
+                <div class="producto-estrella">
+                  <img src="/assets/img/tiramisu.jpg" alt="tiramisu">
+                  <p class="mb-0 mt-2 small fw-medium">Tiramisu</p>
+                  <p class="mb-0 small text-muted">S/ 13.00</p>
+                </div>
+              </div>
+
+              <div class="col-4">
+                <div class="producto-estrella">
+                  <img src="/assets/img/frappecafe.jpg" alt="frappe">
+                  <p class="mb-0 mt-2 small fw-medium">Frappe de Cafe</p>
+                  <p class="mb-0 small text-muted">S/ 11.00</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section> -->
+
+    <!-- testimonios -->
+    <section class="bg-cafe-oscuro text-white py-5">
+      <div class="container text-center">
+        <p class="text-uppercase text-warning small mb-2">Testimonios</p>
+        <h2 class="mb-5">Historias con Sabor</h2>
+
+        <div class="testimonios-stack mx-auto">
+          <div class="testimonio-stack-card">
+            <div class="text-warning mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+            <p>Descubri Caffe Florian hace un año y ya es parte de mi rutina de todas las mañanas, el espresso es como
+              ningun otro en la ciudad.</p>
+            <p class="fw-bold mb-0">Mart Kaur</p>
+            <small class="text-white-50">Diseñador grafico</small>
+          </div>
+          <div class="testimonio-stack-card">
+            <div class="text-warning mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+            <p>Vengo cada semana con mis amigos, el ambiente es acogedor y el tiramisu es de otro nivel. Ya es nuestro
+              lugar favorito.</p>
+            <p class="fw-bold mb-0">Sebastian Ponce</p>
+            <small class="text-white-50">Estudiante</small>
+          </div>
+          <div class="testimonio-stack-card">
+            <div class="text-warning mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                class="fa-solid fa-star-half-stroke"></i></div>
+            <p>No era fan del cafe frio hasta que probe el cold brew de aqui, ahora es lo primero que pido cada vez que
+              vengo.</p>
+            <p class="fw-bold mb-0">Lucia Fernandez</p>
+            <small class="text-white-50">Fotografa</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+  <script src="https://cdn.jsdelivr.net/npm/animejs@4/lib/anime.iife.min.js"></script>
+  <script th:src="@{/assets/js/library-carrusel.js}"></script>
+  <script th:src="@{/assets/js/library-menu.js}"></script>
+</body>
+</html>

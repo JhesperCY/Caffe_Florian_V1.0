@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="_csrf" th:content="${_csrf?.token}" />
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+  <title th:text="${titulo}">Caffe Florian</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" th:href="@{/assets/css/styles.css}" />
+</head>
+<body>
+
+<div class="bg-dark text-white py-1" th:fragment="topbar">
+    <div class="container d-flex justify-content-between">
+      <div>
+        <i class="fa-solid fa-phone"></i> +51 987 654 321
+        <i class="fa-solid fa-envelope ms-3"></i> contacto@caffeflorian.com
+      </div>
+      <div>
+        <a href="#" class="text-white me-2"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#" class="text-white me-2"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="text-white"><i class="fa-brands fa-tiktok"></i></a>
+      </div>
+    </div>
+  </div>
+
+<header class="sticky-top" th:fragment="navbar(activo)">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <img src="/assets/img/logo.png" alt="logo" width="40" class="d-inline-block align-text-top" />
+          Caffe Florian</a>
+        <div class="d-flex align-items-center ms-auto order-lg-3">
+          <button class="btn btn-dark position-relative me-2" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#carritoOffcanvas" aria-label="Carrito">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style="display: none;">0</span>
+          </button>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+        </div>
+        <div class="collapse navbar-collapse order-lg-2" id="navbarNav">
+          <ul class="navbar-nav ms-lg-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/" th:classappend="${activo == 'inicio'} ? 'active'">Inicio</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/catalogo?categoria=ofertas">Ofertas</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/catalogo" th:classappend="${activo == 'catalogo'} ? 'active'">Catalogo</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/proveedores" th:classappend="${activo == 'proveedores'} ? 'active'">Proveedores</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/otras-tiendas" th:classappend="${activo == 'otras-tiendas'} ? 'active'">Otras Tiendas</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/contacto" th:classappend="${activo == 'contacto'} ? 'active'">Contacto</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Utilidades
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#">Rastrear mi pedido</a></li>
+                <li><a class="dropdown-item" href="#">Preguntas frecuentes</a></li>
+                <li><a class="dropdown-item" href="#">Politica de devoluciones</a></li>
+                <li><a class="dropdown-item" href="/nosotros" th:classappend="${activo == 'nosotros'} ? 'active'">Sobre Nosotros</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+<footer th:fragment="footer" class="bg-dark text-light pt-4 pb-3">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <h5>Caffe Florian</h5>
+          <p>
+            El lugar perfecto para disfrutar de un buen cafe en compañia de
+            amigos y familia.
+          </p>
+        </div>
+        <div class="col-md-4 mb-3">
+          <h5>Horario</h5>
+          <p class="mb-1">Lunes a Viernes: 7:00am - 9:00pm</p>
+          <p>Sabado y Domingo: 8:00am - 10:00pm</p>
+        </div>
+        <div class="col-md-4 mb-3">
+          <h5>Contacto</h5>
+          <p class="mb-1">
+            <i class="fa-solid fa-location-dot"></i> Av. Los Cafetales 123,
+            Lima
+          </p>
+          <p class="mb-1">
+            <i class="fa-solid fa-phone"></i> +51 987 654 321
+          </p>
+          <p>
+            <i class="fa-solid fa-envelope"></i> contacto@caffeflorian.com
+          </p>
+        </div>
+      </div>
+      <hr class="border-light" />
+      <p class="text-center mb-0">
+        Caffe Florian 2026 - Todos los derechos reservados
+      </p>
+    </div>
+  </footer>
+
+<div th:fragment="carrito">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="carritoOffcanvas" aria-labelledby="carritoOffcanvasLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="carritoOffcanvasLabel"><i class="fa-solid fa-cart-shopping me-2"></i>Carrito de
+        Compras</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="carritoItems" class="mb-3">
+        <p class="text-center text-muted">El carrito esta vacio</p>
+      </div>
+      <div id="carritoTotal" class="d-none">
+        <hr />
+        <div class="d-flex justify-content-between mb-3">
+          <strong>Total:</strong>
+          <strong id="totalAmount">S/ 0.00</strong>
+        </div>
+        <button class="btn btn-agregar w-100" onclick="abrirResumenCompra()">
+          <i class="fa-solid fa-credit-card me-2"></i>Finalizar Compra
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalResumenCompra" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-cafe-oscuro text-white">
+          <h5 class="modal-title">Resumen de Compra</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="resumenItems"></div>
+          <hr>
+          <div class="d-flex justify-content-between">
+            <strong>Total:</strong>
+            <strong id="resumenTotal">S/ 0.00</strong>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-cafe" onclick="irAConfirmacion()">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalConfirmarCompra" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-cafe-oscuro text-white">
+          <h5 class="modal-title">Finaliza tu Compra</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h6>Forma de Entrega</h6>
+          <p class="border rounded p-2"><i class="fa-solid fa-location-dot me-2"></i>Av. Los Cafetales 123, Lima</p>
+
+          <h6 class="mt-3">Medios de Pago</h6>
+          <div id="medioPagoLista"></div>
+          <button type="button" class="btn btn-outline-dark btn-sm mt-2" onclick="abrirNuevaTarjeta()">
+            <i class="fa-solid fa-plus me-1"></i>Agregar nueva tarjeta
+          </button>
+
+          <h6 class="mt-3">Facturacion</h6>
+          <p class="text-muted small">Se emitira una boleta de venta electronica a nombre del cliente.</p>
+
+          <hr>
+          <div class="d-flex justify-content-between">
+            <strong>Total a pagar:</strong>
+            <strong id="confirmarTotal">S/ 0.00</strong>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-cafe" id="btnPagarFinalizar" onclick="confirmarPago()" disabled>Pagar y
+            Finalizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalNuevaTarjeta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-cafe-oscuro text-white">
+          <h5 class="modal-title">Agregar Nueva Tarjeta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label">Numero de tarjeta</label>
+            <input type="text" class="form-control" id="tarjetaNumero" maxlength="19" placeholder="0000 0000 0000 0000">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Nombre del titular</label>
+            <input type="text" class="form-control" id="tarjetaTitular" placeholder="Ej: Maria Lopez">
+          </div>
+          <div class="row">
+            <div class="col-6 mb-2">
+              <label class="form-label">Vencimiento</label>
+              <input type="text" class="form-control" id="tarjetaVencimiento" placeholder="MM/AA">
+            </div>
+            <div class="col-6 mb-2">
+              <label class="form-label">Codigo de seguridad</label>
+              <input type="text" class="form-control" id="tarjetaCvv" maxlength="3" placeholder="000">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-cafe" onclick="guardarTarjeta()">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalCompraExitosa" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center">
+        <div class="modal-body py-5">
+          <i class="fa-solid fa-circle-check text-success fa-4x mb-3"></i>
+          <h4>Compra Realizada con Exito</h4>
+          <p class="text-muted">Gracias por tu compra en Caffe Florian</p>
+          <button type="button" class="btn btn-cafe" onclick="descargarComprobantePDF()">
+            <i class="fa-solid fa-file-pdf me-2"></i>Descargar Comprobante
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<th:block th:fragment="scripts">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script th:src="@{/assets/js/library-catalogo.js}"></script>
+  <script th:src="@{/assets/js/checkout.js}"></script>
+</th:block>
+
+</body>
+</html>

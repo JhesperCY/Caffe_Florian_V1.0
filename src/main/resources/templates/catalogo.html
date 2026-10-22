@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catalogo - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('catalogo')}"></header>
+
+<main>
+  <div class="container mt-4 text-center">
+    <h2>Nuestro Catalogo</h2>
+    <p class="text-muted">Café, equipos y mucho más para los amantes del buen café</p>
+  </div>
+
+  <div class="container">
+    <div class="d-flex justify-content-center flex-wrap gap-2 mb-5" id="filtrosCatalogo">
+      <button class="btn btn-filtro active" data-filtro="todos" onclick="filtrarCatalogo('todos', this)">Todos</button>
+      <button class="btn btn-filtro" data-filtro="ofertas" onclick="filtrarCatalogo('ofertas', this)"><i
+          class="fa-solid fa-tags me-1"></i>Ofertas</button>
+      <button class="btn btn-filtro" data-filtro="cafe-grano" onclick="filtrarCatalogo('cafe-grano', this)">Cafe en
+        Grano y Molido</button>
+      <button class="btn btn-filtro" data-filtro="maquinas" onclick="filtrarCatalogo('maquinas', this)">Maquinas y
+        Accesorios</button>
+      <button class="btn btn-filtro" data-filtro="souvenirs"
+        onclick="filtrarCatalogo('souvenirs', this)">Souvenirs</button>
+      <button class="btn btn-filtro" data-filtro="postres-mayor"
+        onclick="filtrarCatalogo('postres-mayor', this)">Postres al por Mayor</button>
+      <button class="btn btn-filtro" data-filtro="kits-regalo" onclick="filtrarCatalogo('kits-regalo', this)">Kits de
+        Regalo</button>
+      <button class="btn btn-filtro" data-filtro="capsulas"
+        onclick="filtrarCatalogo('capsulas', this)">Capsulas</button>
+      <button class="btn btn-filtro" data-filtro="suscripcion"
+        onclick="filtrarCatalogo('suscripcion', this)">Suscripcion Mensual</button>
+      <button class="btn btn-filtro" data-filtro="catering"
+        onclick="filtrarCatalogo('catering', this)">Catering</button>
+    </div>
+  </div>
+
+  
+  <div class="container mb-5">
+    <div class="row g-4" id="listaProductos">
+
+      <div th:if="${#lists.isEmpty(productos)}" class="col-12 text-center text-muted">
+        Aun no hay productos disponibles.
+      </div>
+
+      <div th:each="p : ${productos}" class="col-md-4 col-lg-3"
+           th:attr="data-categoria=${p.categoria.slug},data-oferta=${p.enOferta ? 'si' : 'no'}">
+
+        <div class="card h-100">
+          <span th:if="${p.enOferta}" class="badge bg-danger position-absolute top-0 start-0 m-2"
+                th:text="'-' + ${p.descuento} + '%'">-20%</span>
+          <span th:if="${p.reserva}" class="badge bg-warning text-dark position-absolute top-0 end-0 m-2">Reserva</span>
+          <span th:if="${!p.disponible and !p.configurable}" class="badge bg-secondary fs-6 position-absolute start-50 translate-middle"
+                style="top:110px;z-index:2;">Agotado</span>
+          <img th:src="${p.imagenUrl}" th:alt="${p.nombre}" class="card-img-top">
+          <div class="card-body d-flex flex-column">
+            <h6 class="card-title" th:text="${p.nombre}">Nombre del producto</h6>
+            <p class="card-text small" th:text="${p.descripcion}">Descripcion corta</p>
+            <small class="text-danger mb-1" th:if="${p.controlaStock and p.stock > 0 and p.stock <= 5}"
+                   th:text="'Quedan solo ' + ${p.stock}">Quedan solo 3</small>
+            <p class="fw-bold mt-auto">
+              <span th:if="${p.configurable}" class="fw-normal small">Desde </span>
+              <span th:if="${p.enOferta}" class="text-decoration-line-through text-muted"
+                    th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">S/ 35.00</span>
+              <span th:text="'S/ ' + ${#numbers.formatDecimal(p.precioFinal, 1, 'COMMA', 2, 'POINT')} + ${p.unidad}">S/ 28.00</span>
+            </p>
+
+            <div class="d-flex gap-2" th:if="${p.configurable}">
+              <button type="button" class="btn btn-agregar btn-sm w-100" data-bs-toggle="modal"
+                      th:attr="data-bs-target=${p.modalTarget},data-producto-id=${p.idProducto}">Personalizar pedido</button>
+            </div>
+
+            <div class="d-flex gap-2" th:unless="${p.configurable}">
+              <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal"
+                      th:attr="data-bs-target=${p.modalTarget}">Descripcion</button>
+              <button type="button" class="btn btn-agregar btn-sm js-agregar"
+                      th:attr="data-nombre=${p.nombre},data-precio=${p.precioFinal},data-id=${p.idProducto},data-stock=${p.controlaStock ? p.stock : ''}"
+                      th:disabled="${!p.disponible}">
+                <i class="fa-solid" th:classappend="${p.reserva} ? 'fa-calendar-check' : 'fa-cart-plus'"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div th:unless="${p.configurable}" class="modal fade" th:id="${p.modalId}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header text-white" th:classappend="${p.enOferta} ? 'bg-danger' : 'bg-cafe-oscuro'">
+                <h5 class="modal-title"><i class="fa-solid fa-mug-saucer me-2"></i><span th:text="${p.nombre}">Nombre</span></h5>
+                <span th:if="${p.enOferta}" class="badge bg-light text-danger ms-2"
+                      th:text="'-' + ${p.descuento} + '%'">-20%</span>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body text-center">
+                <img th:src="${p.imagenUrl}" th:alt="${p.nombre}" class="rounded mb-3"
+                     style="max-height:220px;width:100%;object-fit:cover;">
+                <p class="text-muted mb-3" th:if="${p.intro != null}" th:text="${p.intro}">Introduccion</p>
+                <p class="text-muted mb-3" th:if="${p.intro == null}" th:text="${p.descripcion}">Descripcion</p>
+                <ul class="list-group list-group-flush mb-3" th:if="${!#lists.isEmpty(p.caracteristicas)}">
+                  <li class="list-group-item d-flex align-items-center gap-2" th:each="c : ${p.caracteristicas}">
+                    <i th:class="'fa-solid ' + ${c.icono}"
+                       th:style="${p.enOferta} ? 'color:#dc3545;' : 'color:#4b2e2e;'"></i>
+                    <div class="text-start">
+                      <strong th:text="${c.titulo}">Titulo</strong><br>
+                      <small class="text-muted" th:text="${c.descripcion}">Descripcion</small>
+                    </div>
+                  </li>
+                </ul>
+                <div class="alert alert-warning py-2" th:if="${p.reserva}">
+                  <i class="fa-solid fa-calendar-check me-1"></i>
+                  <strong>Producto por reserva:</strong> coordinaremos la fecha de entrega contigo.
+                </div>
+                <div class="alert py-2 mb-0" th:if="${p.tip != null}"
+                     th:classappend="${p.enOferta} ? 'alert-danger' : 'alert-success'">
+                  <i class="fa-solid fa-circle-info me-1"></i>
+                  <strong th:text="${p.tip}">Tip</strong>
+                </div>
+              </div>
+              <div class="modal-footer border-0 pt-0">
+                <div class="w-100 d-flex justify-content-between align-items-center mb-2">
+                  <span th:if="${p.enOferta}" class="text-muted text-decoration-line-through"
+                        th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">S/ 35.00</span>
+                  <span th:unless="${p.enOferta}" class="text-muted">Precio</span>
+                  <span class="h4 fw-bold" th:style="${p.enOferta} ? 'color:#dc3545;' : 'color:#4b2e2e;'"
+                        th:text="'S/ ' + ${#numbers.formatDecimal(p.precioFinal, 1, 'COMMA', 2, 'POINT')} + ${p.unidad}">S/ 28.00</span>
+                </div>
+                <div class="d-flex gap-2 w-100">
+                  <button type="button" class="btn btn-agregar flex-grow-1 js-agregar" data-bs-dismiss="modal"
+                          th:attr="data-nombre=${p.nombre},data-precio=${p.precioFinal},data-id=${p.idProducto},data-stock=${p.controlaStock ? p.stock : ''}"
+                          th:disabled="${!p.disponible}">
+                    <i class="fa-solid fa-cart-plus me-2"></i><span th:text="${p.reserva} ? 'Reservar' : 'Agregar al carrito'">Agregar al carrito</span>
+                  </button>
+                  <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <th:block th:replace="~{fragments/catering-modales :: modales}"></th:block>
+
+</main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+  <script th:src="@{/assets/js/filtro.js}"></script>
+  <script th:src="@{/assets/js/catalogo-dinamico.js}"></script>
+</body>
+</html>

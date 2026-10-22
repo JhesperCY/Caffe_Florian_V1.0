@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administrar productos - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+  <main class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">Administrar productos</h2>
+      <a th:href="@{/admin/productos/nuevo}" class="btn btn-cafe"><i class="fa-solid fa-plus me-1"></i>Nuevo producto</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Mensaje</div>
+    <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Imagen</th>
+            <th>Nombre</th>
+            <th>Categoria</th>
+            <th>Tipo</th>
+            <th>Precio</th>
+            <th>Oferta</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${productos}">
+            <td th:text="${p.idProducto}">1</td>
+            <td><img th:src="${p.imagenUrl}" th:alt="${p.nombre}" width="56" height="56" style="object-fit:cover;" class="rounded"></td>
+            <td th:text="${p.nombre}">Nombre</td>
+            <td th:text="${p.categoria.nombre}">Categoria</td>
+            <td>
+              <span class="badge" th:classappend="${p.reserva} ? 'bg-warning text-dark' : 'bg-secondary'"
+                    th:text="${p.tipo}">VENTA</span>
+            </td>
+            <td th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+            <td>
+              <span th:if="${p.enOferta}" th:text="'S/ ' + ${#numbers.formatDecimal(p.precioOferta, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+              <span th:unless="${p.enOferta}" class="text-muted">-</span>
+            </td>
+            <td>
+              <span th:if="${p.controlaStock}" th:text="${p.stock}">0</span>
+              <span th:unless="${p.controlaStock}" class="text-muted">-</span>
+            </td>
+            <td>
+              <span class="badge" th:classappend="${p.activo} ? 'bg-success' : 'bg-danger'"
+                    th:text="${p.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+            </td>
+            <td class="text-nowrap">
+              <a th:href="@{/admin/productos/editar/{id}(id=${p.idProducto})}" class="btn btn-outline-dark btn-sm">Editar</a>
+              <form th:action="@{/admin/productos/eliminar/{id}(id=${p.idProducto})}" method="post" class="d-inline"
+                    onsubmit="return confirm('¿Eliminar este producto?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

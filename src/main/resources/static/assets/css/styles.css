@@ -1,0 +1,281 @@
+/* Selectores de tipo etiqueta */
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+}
+
+iframe {
+    border-radius: 6px;
+}
+
+table thead {
+    text-align: center;
+}
+
+footer h5 {
+    color: #d1a054;
+}
+
+/* Selectores de tipo id */
+
+#nosotros img {
+    height: 350px;
+    width: 100%;
+    object-fit: cover;
+}
+
+/* Selectores de tipo class */
+
+.navbar-brand {
+    font-weight: bold;
+    color: #4b2e2e;
+}
+
+.navbar-brand img {
+    margin-right: 8px;
+}
+
+.nav-link.active {
+    color: #d1a054 !important;
+}
+
+.imgcarrusel {
+    height: 600px;
+    object-fit: cover;
+}
+
+.card {
+    position: relative;
+}
+
+.card img {
+    height: 220px;
+    object-fit: cover;
+}
+
+.btn-cafe {
+    background-color: #4b2e2e;
+    color: #ffffff;
+    border: none;
+}
+
+.btn-cafe:hover {
+    background-color: #d1a054;
+    color: #ffffff;
+}
+
+.bg-cafe-oscuro {
+    background-color: #4b2e2e;
+}
+
+.btn-agregar {
+    background-color: #d1a054;
+    border: none;
+    color: #ffffff;
+}
+
+.btn-agregar:hover {
+    background-color: #4b2e2e;
+    color: #ffffff;
+}
+
+.carousel-split {
+    overflow: hidden;
+    height: 100vh;
+}
+
+.carousel-split .carousel-inner,
+.carousel-split .carousel-item,
+.carousel-split .row,
+.carousel-link {
+    height: 100%;
+}
+
+.carousel-link {
+    display: block;
+    text-decoration: none;
+}
+
+.carousel-img {
+    background-size: cover;
+    background-position: center;
+    height: 100%;
+}
+
+.carousel-video-wrap {
+    height: 100%;
+    overflow: hidden;
+}
+
+.carousel-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.carousel-overlay-left {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.carousel-caption-custom {
+    position: absolute;
+    top: 50%;
+    left: 4%;
+    transform: translateY(-50%);
+    max-width: 42%;
+    color: #ffffff;
+    text-align: left;
+}
+
+.carousel-caption-custom h2 {
+    font-weight: bold;
+}
+
+.categoria-pill {
+    display: inline-flex;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+    background-color: #f5efe6;
+    border: 1px solid #e0d5c5;
+    color: #4b2e2e;
+    text-decoration: none;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.categoria-icono {
+    min-width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.categoria-texto {
+    opacity: 0;
+    margin-left: 4px;
+    padding-right: 14px;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.text-cafe {
+    color: #4b2e2e;
+}
+
+.collage-cafe {
+    position: relative;
+    height: 380px;
+}
+
+.collage-img {
+    position: absolute;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.collage-img-1 {
+    width: 55%;
+    height: 260px;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.collage-img-2 {
+    width: 45%;
+    height: 200px;
+    top: 40px;
+    right: 0;
+    z-index: 2;
+}
+
+.collage-img-3 {
+    width: 40%;
+    height: 180px;
+    bottom: 0;
+    left: 20%;
+    z-index: 3;
+}
+
+.producto-estrella img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.testimonio-card {
+    background-color: #2a2320;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 100%;
+}
+
+.testimonio-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.testimonio-info {
+    padding: 20px;
+}
+
+.testimonios-stack {
+    position: relative;
+    max-width: 500px;
+    height: 260px;
+}
+
+.testimonio-stack-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #3a2e28;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive */
+
+@media (max-width:767px) {
+    .carousel-img {
+        display: none;
+    }
+
+    .carousel-overlay-left {
+        width: 100%;
+    }
+
+    .carousel-caption-custom {
+        max-width: 90%;
+        left: 5%;
+    }
+}
+
+.btn-filtro{
+background-color:#f5efe6;
+border:1px solid #e0d5c5;
+color:#4b2e2e;
+}
+
+.btn-filtro.active,
+.btn-filtro:hover{
+background-color:#4b2e2e;
+color:#ffffff;
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administrar productos - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+  <main class="container my-5" style="max-width: 900px;">
+    <h2 class="mb-4" th:text="${titulo}">Nuevo producto</h2>
+
+    <form th:action="@{/admin/productos/guardar}" th:object="${producto}" method="post"
+          enctype="multipart/form-data" novalidate>
+      <input type="hidden" th:field="*{idProducto}">
+      <input type="hidden" th:field="*{imagen}">
+      <input type="hidden" th:field="*{configModal}">
+
+      <div class="row g-3">
+
+        <div class="col-md-8">
+          <label class="form-label" for="nombre">Nombre</label>
+          <input type="text" class="form-control" id="nombre" th:field="*{nombre}" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{nombre}">Error</div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label" for="categoria">Categoria</label>
+          <select class="form-select" id="categoria" th:field="*{categoria.idCategoria}">
+            <option value="">-- Selecciona --</option>
+            <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}">Categoria</option>
+          </select>
+          <div class="text-danger small" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}">Error</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="descripcion">Descripcion corta (se ve en la tarjeta)</label>
+          <input type="text" class="form-control" id="descripcion" th:field="*{descripcion}" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{descripcion}">Error</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="detalle">Detalle (se ve en la ventana de descripcion)</label>
+          <textarea class="form-control" id="detalle" rows="8" th:field="*{detalle}"></textarea>
+          <div class="form-text">
+            Formato: una linea de introduccion; luego una linea por caracteristica con
+            <code>icono|Titulo|Descripcion</code> (ej. <code>fa-leaf|Empaque|Bolsa compostable</code>);
+            y al final una linea <code>TIP: texto del consejo</code>.
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="precio">Precio (S/)</label>
+          <input type="number" step="0.01" min="0" class="form-control" id="precio" th:field="*{precio}" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{precio}">Error</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="precioOferta">Precio oferta (S/)</label>
+          <input type="number" step="0.01" min="0" class="form-control" id="precioOferta" th:field="*{precioOferta}" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{precioOferta}">Error</div>
+          <div class="form-text">Dejalo vacio si no esta en oferta.</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="stock">Stock</label>
+          <input type="number" min="0" class="form-control" id="stock" th:field="*{stock}" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{stock}">Error</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="tipo">Tipo</label>
+          <select class="form-select" id="tipo" th:field="*{tipo}">
+            <option value="VENTA">Venta</option>
+            <option value="RESERVA">Reserva</option>
+          </select>
+          <div class="text-danger small" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="archivoImagen">Imagen</label>
+          <input type="file" class="form-control" id="archivoImagen" name="archivoImagen" accept="image/*">
+          <div class="text-danger small" th:if="${#fields.hasErrors('imagen')}" th:errors="*{imagen}">Error</div>
+          <div class="form-text">Si no eliges un archivo se conserva la imagen actual.</div>
+        </div>
+
+        <div class="col-md-6" th:if="${producto.imagen != null}">
+          <p class="form-label mb-1">Imagen actual</p>
+          <img th:src="${producto.imagenUrl}" alt="imagen actual" height="90" class="rounded border">
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="controlaStock" th:field="*{controlaStock}">
+            <label class="form-check-label" for="controlaStock">Controlar stock (desmarcar en servicios)</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="activo" th:field="*{activo}">
+            <label class="form-check-label" for="activo">Activo (visible en el catalogo)</label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-cafe"><i class="fa-solid fa-floppy-disk me-1"></i>Guardar</button>
+        <a th:href="@{/admin/productos}" class="btn btn-outline-dark">Cancelar</a>
+      </div>
+    </form>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Otras Tiendas - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('otras-tiendas')}"></header>
+
+<main>
+<div class="container mt-5 mb-5">
+<h2 class="text-center mb-2">Otras Tiendas</h2>
+<p class="text-center text-muted mb-5">Conoce otras cafeterias y tiendas de referencia que compartimos como inspiracion y aliados.</p>
+
+<div class="row g-4">
+
+<div class="col-md-4">
+<div class="card h-100 text-center p-3">
+<i class="fa-solid fa-store fa-3x mb-3" style="color:#4b2e2e;"></i>
+<h5>Caffe Florian Miraflores</h5>
+<p class="text-muted small">Av. Larco 1200, Miraflores</p>
+<p>Nuestra segunda sede, con la misma carta y el mismo ambiente acogedor.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card h-100 text-center p-3">
+<i class="fa-solid fa-store fa-3x mb-3" style="color:#4b2e2e;"></i>
+<h5>Caffe Florian San Isidro</h5>
+<p class="text-muted small">Av. Los Cafetales 123, San Isidro</p>
+<p>Nuestra tienda principal, donde nacio el proyecto Caffe Florian.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card h-100 text-center p-3">
+<i class="fa-solid fa-handshake fa-3x mb-3" style="color:#4b2e2e;"></i>
+<h5>Tostaduria Amigos</h5>
+<p class="text-muted small">Barranco, Lima</p>
+<p>Tienda aliada especializada en tueste de cafe de especialidad, con quienes compartimos proveedores.</p>
+</div>
+</div>
+
+</div>
+</div>
+</main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

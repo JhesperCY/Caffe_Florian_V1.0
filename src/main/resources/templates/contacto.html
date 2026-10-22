@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contacto - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('contacto')}"></header>
+
+<main>
+  <main>
+    <div class="container mt-5 mb-5">
+      <h2 class="text-center mb-4">Contactanos</h2>
+      <div class="row">
+        <div class="col-md-6 mb-4">
+          <h5><i class="fa-solid fa-location-dot"></i> Direccion</h5>
+          <p>Av. Los Cafetales 123, Lima, Peru</p>
+
+          <h5><i class="fa-solid fa-phone"></i> Telefono</h5>
+          <p>+51 987 654 321</p>
+
+          <h5><i class="fa-solid fa-envelope"></i> Correo</h5>
+          <p>contacto@caffeflorian.com</p>
+
+          <h5>Horario de atencion</h5>
+          <p class="mb-1">Lunes a Viernes: 7:00am - 9:00pm</p>
+          <p>Sabado y Domingo: 8:00am - 10:00pm</p>
+
+          <h5>Siguenos</h5>
+          <a href="#" class="text-dark me-3"><i class="fa-brands fa-facebook fa-2x"></i></a>
+          <a href="#" class="text-dark me-3"><i class="fa-brands fa-instagram fa-2x"></i></a>
+          <a href="#" class="text-dark"><i class="fa-brands fa-tiktok fa-2x"></i></a>
+        </div>
+
+        <div class="col-md-6 mb-4">
+          <iframe src="https://www.google.com/maps?q=Lima%20Peru&output=embed" width="100%" height="350"
+            style="border: 0" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <section>
+        <hr class="my-5" />
+
+        <h2 class="text-center mb-4">Contactate con Nosotros</h2>
+
+        <form>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-floating mb-2">
+                <input class="form-control" type="text" id="campo_nombre" name="nombre" />
+                <label class="form-label" for="campo_nombre">Nombre completo</label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input class="form-control" type="email" id="campo_correo" name="correo" />
+                <label class="form-label" for="campo_correo">Correo electronico</label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input class="form-control" type="tel" id="campo_telefono" name="telefono" />
+                <label class="form-label" for="campo_telefono">Telefono</label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <select class="form-select" id="campo_motivo" name="motivo">
+                  <option value="" selected disabled>
+                    Selecciona un motivo
+                  </option>
+                  <option value="consulta">Consulta</option>
+                  <option value="reserva">Reserva</option>
+                  <option value="pedido">Pedido</option>
+                  <option value="reclamo">Reclamo</option>
+                  <option value="sugerencia">Sugerencia</option>
+                  <option value="otro">Otro</option>
+                </select>
+                <label class="form-label" for="campo_motivo">Motivo de contacto</label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input class="form-control" type="date" id="campo_fecha" name="fecha" />
+                <label class="form-label" for="campo_fecha">Fecha</label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input class="form-control" type="time" id="campo_hora" name="hora" />
+                <label class="form-label" for="campo_hora">Hora</label>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input class="form-control" type="number" id="campo_personas" name="personas" min="1" max="20" />
+                <label class="form-label" for="campo_personas">Cantidad de personas</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating mb-2">
+                <textarea class="form-control" id="campo_mensaje" name="mensaje" style="height: 408px"></textarea>
+                <label class="form-label" for="campo_mensaje">Mensaje</label>
+              </div>
+
+              <div class="form-check mb-3">
+                <input class="form-check-input" id="check1" type="checkbox" />
+                <label class="form-check-label" for="check1">He leido y acepto los
+                  <a class="link-dark" target="_blank" href="https://www.utp.edu.pe/web/politicas-privacidad">terminos y
+                    condiciones</a>
+                  de privacidad acerca del tratamiento de mis datos
+                  personales</label>
+              </div>
+
+              <button type="submit" class="btn btn-cafe">Enviar</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  
+</main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

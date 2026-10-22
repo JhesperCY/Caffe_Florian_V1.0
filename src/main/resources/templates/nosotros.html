@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nosotros - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('nosotros')}"></header>
+
+<main>
+  <main>
+    <div class="container mt-5">
+      <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+          <h2>Nuestra Historia</h2>
+          <p>
+            Caffe Florian nace inspirado en la legendaria cafeteria Caffe
+            Florian de Venecia, fundada en 1720 y considerada una de las
+            cafeterias mas antiguas del mundo. Con ese mismo espiritu de
+            tradicion italiana, trajimos hasta Lima el arte de preparar un buen
+            cafe.
+          </p>
+          <p>
+            Usamos granos 100% arabica y recetas propias que hacen de cada taza
+            una experiencia unica, en un ambiente calido pensado para que te
+            sientas como en casa.
+          </p>
+        </div>
+        <div class="col-md-6">
+          <img src="/assets/img/nosotros.jpg" class="img-fluid rounded" alt="nosotros" />
+        </div>
+      </div>
+
+      <div class="row text-center mb-5">
+        <div class="col-md-4 mb-4">
+          <i class="fa-solid fa-seedling fa-2x mb-2"></i>
+          <h5>Nuestra Mision</h5>
+          <p>
+            Ofrecer una experiencia de cafe autentica, calida y de calidad para
+            toda la familia.
+          </p>
+        </div>
+        <div class="col-md-4 mb-4">
+          <i class="fa-solid fa-eye fa-2x mb-2"></i>
+          <h5>Nuestra Vision</h5>
+          <p>
+            Ser la cafeteria referente de la ciudad, reconocida por su tradicion
+            y calidez.
+          </p>
+        </div>
+        <div class="col-md-4 mb-4">
+          <i class="fa-solid fa-heart fa-2x mb-2"></i>
+          <h5>Nuestros Valores</h5>
+          <p>Pasion, calidad, tradicion y cercania con nuestros clientes.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  
+</main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
