@@ -7,6 +7,12 @@ function calcularTotalCarrito() {
 }
 
 function abrirResumenCompra() {
+  const sesion = document.querySelector('meta[name="usuario-logueado"]');
+  if (!sesion || sesion.content !== 'true') {
+    window.location.href = '/login?requiereLogin';
+    return;
+  }
+
   if (carrito.length === 0) return;
 
   const resumenItems = document.getElementById('resumenItems');
@@ -137,6 +143,11 @@ async function confirmarPago() {
       headers: cabecerasJson(),
       body: JSON.stringify(pedido)
     });
+    if (respuesta.redirected || respuesta.status === 401 || respuesta.status === 403) {
+      alert('Tu sesion termino. Inicia sesion de nuevo para finalizar la compra.');
+      window.location.href = '/login?requiereLogin';
+      return;
+    }
     const datos = await respuesta.json();
 
     if (!respuesta.ok) {

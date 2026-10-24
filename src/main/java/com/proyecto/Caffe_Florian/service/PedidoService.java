@@ -12,7 +12,6 @@ import com.proyecto.Caffe_Florian.model.MetodoPago;
 import com.proyecto.Caffe_Florian.model.Pago;
 import com.proyecto.Caffe_Florian.model.Pedido;
 import com.proyecto.Caffe_Florian.model.Producto;
-import com.proyecto.Caffe_Florian.model.Usuario;
 import com.proyecto.Caffe_Florian.repository.ComprobanteRepository;
 import com.proyecto.Caffe_Florian.repository.DetallePedidoRepository;
 import com.proyecto.Caffe_Florian.repository.EstadoPedidoRepository;
@@ -21,8 +20,6 @@ import com.proyecto.Caffe_Florian.repository.MetodoPagoRepository;
 import com.proyecto.Caffe_Florian.repository.PagoRepository;
 import com.proyecto.Caffe_Florian.repository.PedidoRepository;
 import com.proyecto.Caffe_Florian.repository.ProductoRepository;
-import com.proyecto.Caffe_Florian.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class PedidoService {
@@ -48,8 +46,6 @@ public class PedidoService {
     private final HistorialEstadoPedidoRepository historialRepository;
     private final EstadoPedidoRepository estadoRepository;
     private final MetodoPagoRepository metodoPagoRepository;
-    private final UsuarioRepository usuarioRepository;
-    private final String emailCliente;
 
     public PedidoService(ProductoRepository productoRepository,
                          PedidoRepository pedidoRepository,
@@ -58,9 +54,7 @@ public class PedidoService {
                          ComprobanteRepository comprobanteRepository,
                          HistorialEstadoPedidoRepository historialRepository,
                          EstadoPedidoRepository estadoRepository,
-                         MetodoPagoRepository metodoPagoRepository,
-                         UsuarioRepository usuarioRepository,
-                         @Value("${app.cliente-demo-email:cliente.demo@caffeflorian.com}") String emailCliente) {
+                         MetodoPagoRepository metodoPagoRepository) {
         this.productoRepository = productoRepository;
         this.pedidoRepository = pedidoRepository;
         this.detalleRepository = detalleRepository;
@@ -69,14 +63,12 @@ public class PedidoService {
         this.historialRepository = historialRepository;
         this.estadoRepository = estadoRepository;
         this.metodoPagoRepository = metodoPagoRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.emailCliente = emailCliente;
     }
 
     // Todo ocurre en UNA transaccion: si algo falla (por ejemplo falta stock) no se guarda nada
     // y el stock de los productos vuelve a su valor anterior.
     @Transactional
-    public PedidoResponse crear(PedidoRequest request) {
+    public PedidoResponse crear(PedidoRequest request, Integer idUsuario) {
         if (request == null || request.items() == null || request.items().isEmpty()) {
             throw new IllegalArgumentException("El carrito esta vacio");
         }
@@ -89,8 +81,6 @@ public class PedidoService {
         String nombreMetodo = request.metodoPago() == null ? "" : request.metodoPago().trim().toUpperCase();
         MetodoPago metodo = metodoPagoRepository.findByNombre(nombreMetodo)
                 .orElseThrow(() -> new IllegalArgumentException("Elige un metodo de pago valido"));
-        Usuario cliente = usuarioRepository.findByEmail(emailCliente)
-                .orElseThrow(() -> new IllegalStateException("No existe el cliente demo. Ejecuta 03_cliente_demo.sql"));
         EstadoPedido pendiente = estado("PENDIENTE");
         EstadoPedido pagado = estado("PAGADO");
 
@@ -145,7 +135,7 @@ public class PedidoService {
         LocalDateTime ahora = LocalDateTime.now();
 
         Pedido pedido = new Pedido();
-        pedido.setIdUsuario(cliente.getIdUsuario());
+        pedido.setIdUsuario(idUsuario);
         pedido.setIdEstado(pendiente.getIdEstado());
         pedido.setFechaPedido(ahora);
         pedido.setDireccionEntrega(request.direccion() == null || request.direccion().isBlank()
@@ -154,7 +144,7 @@ public class PedidoService {
         pedido.setIgv(igv);
         pedido.setTotal(total);
         pedido = pedidoRepository.save(pedido);
-        registrarEstado(pedido, pendiente, "Pedido creado", ahora);
+        registrarEstado(pedido, pendiente, "Pedido creado", ahora, idUsuario);
 
         for (DetallePedido detalle : detalles) {
             detalle.setIdPedido(pedido.getIdPedido());
@@ -179,7 +169,7 @@ public class PedidoService {
 
         pedido.setIdEstado(pagado.getIdEstado());
         pedidoRepository.save(pedido);
-        registrarEstado(pedido, pagado, "Pago confirmado", ahora);
+        registrarEstado(pedido, pagado, "Pago confirmado", ahora, idUsuario);
 
         return new PedidoResponse(pedido.getIdPedido(), SERIE, numero,
                 ahora.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
@@ -187,16 +177,58 @@ public class PedidoService {
                 respuesta, opGravada, igv, total);
     }
 
+    // Flujo permitido: de un estado solo se puede pasar a los que aparecen aqui
+    private static final Map<String, List<String>> TRANSICIONES = Map.of(
+            "PENDIENTE", List.of("PAGADO", "CANCELADO"),
+            "PAGADO", List.of("EN_PREPARACION", "CANCELADO"),
+            "EN_PREPARACION", List.of("ENVIADO", "CANCELADO"),
+            "ENVIADO", List.of("ENTREGADO"),
+            "ENTREGADO", List.of(),
+            "CANCELADO", List.of());
+
+    public static List<String> siguientes(String estado) {
+        return TRANSICIONES.getOrDefault(estado, List.of());
+    }
+
+    @Transactional
+    public void cambiarEstado(Integer idPedido, String nuevoEstado, Integer idAdmin) {
+        Pedido pedido = pedidoRepository.findById(idPedido)
+                .orElseThrow(() -> new IllegalArgumentException("El pedido no existe"));
+        EstadoPedido actual = estadoRepository.findById(pedido.getIdEstado())
+                .orElseThrow(() -> new IllegalStateException("Estado actual desconocido"));
+        if (!siguientes(actual.getNombre()).contains(nuevoEstado)) {
+            throw new IllegalArgumentException("No se puede pasar de " + actual.getNombre() + " a " + nuevoEstado);
+        }
+        EstadoPedido destino = estado(nuevoEstado);
+        if ("CANCELADO".equals(nuevoEstado)) {
+            devolverStock(idPedido);
+        }
+        pedido.setIdEstado(destino.getIdEstado());
+        pedidoRepository.save(pedido);
+        registrarEstado(pedido, destino, "Cambio de estado hecho por el administrador", LocalDateTime.now(), idAdmin);
+    }
+
+    // al cancelar, las unidades vuelven al stock
+    private void devolverStock(Integer idPedido) {
+        for (DetallePedido detalle : detalleRepository.findByIdPedidoOrderByIdDetalleAsc(idPedido)) {
+            productoRepository.buscarParaComprar(detalle.getIdProducto()).ifPresent(producto -> {
+                if (Boolean.TRUE.equals(producto.getControlaStock())) {
+                    producto.setStock(producto.getStock() + detalle.getCantidad());
+                }
+            });
+        }
+    }
+
     private EstadoPedido estado(String nombre) {
         return estadoRepository.findByNombre(nombre)
                 .orElseThrow(() -> new IllegalStateException("Falta el estado " + nombre + " en la tabla estado_pedido"));
     }
 
-    private void registrarEstado(Pedido pedido, EstadoPedido estado, String comentario, LocalDateTime fecha) {
+    private void registrarEstado(Pedido pedido, EstadoPedido estado, String comentario, LocalDateTime fecha, Integer idUsuario) {
         HistorialEstadoPedido h = new HistorialEstadoPedido();
         h.setIdPedido(pedido.getIdPedido());
         h.setIdEstado(estado.getIdEstado());
-        h.setIdUsuario(pedido.getIdUsuario());
+        h.setIdUsuario(idUsuario);
         h.setFechaCambio(fecha);
         h.setComentario(comentario);
         historialRepository.save(h);

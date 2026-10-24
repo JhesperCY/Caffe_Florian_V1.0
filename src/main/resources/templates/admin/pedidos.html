@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos - Administracion')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+  <main class="container my-5">
+    <h2 class="mb-3">Todos los pedidos</h2>
+
+    <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Mensaje</div>
+    <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+    <div class="alert alert-info" th:if="${#lists.isEmpty(pedidos)}">Todavia no hay pedidos.</div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-dark">
+          <tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Detalle</th><th>Total</th><th>Estado</th><th>Cambiar a</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${pedidos}">
+            <td th:text="${p.idPedido}">1</td>
+            <td th:text="${p.fecha}">fecha</td>
+            <td th:text="${p.cliente}">correo</td>
+            <td>
+              <details>
+                <summary th:text="${#lists.size(p.items)} + ' producto(s)'">1 producto(s)</summary>
+                <ul class="mb-0 ps-3">
+                  <li th:each="i : ${p.items}">
+                    <span th:text="${i.cantidad} + ' x ' + ${i.nombre}">1 x Producto</span>
+                    <small class="d-block text-muted" th:if="${i.personalizacion != null}" th:text="${i.personalizacion}">detalle</small>
+                  </li>
+                </ul>
+              </details>
+            </td>
+            <td th:text="'S/ ' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+            <td><span class="badge" th:classappend="${p.claseEstado}" th:text="${p.estado}">PAGADO</span></td>
+            <td class="text-nowrap">
+              <form th:each="s : ${p.siguientes}" th:action="@{/admin/pedidos/{id}/estado(id=${p.idPedido})}" method="post" class="d-inline">
+                <input type="hidden" name="estado" th:value="${s}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${s == 'CANCELADO'} ? 'btn-outline-danger' : 'btn-outline-dark'"
+                        th:text="${s}">ESTADO</button>
+              </form>
+              <span class="text-muted" th:if="${#lists.isEmpty(p.siguientes)}">-</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis pedidos - Caffe Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('pedidos')}"></header>
+
+  <main class="container my-5">
+    <h2 class="mb-4">Mis pedidos</h2>
+
+    <div class="alert alert-info" th:if="${#lists.isEmpty(pedidos)}">Aun no tienes pedidos. Ve al <a href="/catalogo">catalogo</a>.</div>
+
+    <div class="accordion" id="accPedidos">
+      <div class="accordion-item" th:each="p : ${pedidos}">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                  th:attr="data-bs-target='#pedido' + ${p.idPedido}">
+            <span class="fw-bold me-3" th:text="'Pedido #' + ${p.idPedido}">Pedido #1</span>
+            <span class="text-muted me-3" th:text="${p.fecha}">01/01/2026 10:00</span>
+            <span class="badge me-3" th:classappend="${p.claseEstado}" th:text="${p.estado}">PAGADO</span>
+            <span class="ms-auto fw-bold" th:text="'S/ ' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+          </button>
+        </h2>
+        <div th:id="'pedido' + ${p.idPedido}" class="accordion-collapse collapse" data-bs-parent="#accPedidos">
+          <div class="accordion-body">
+            <div class="row">
+              <div class="col-md-7">
+                <h6>Productos</h6>
+                <ul class="list-group list-group-flush mb-3">
+                  <li class="list-group-item d-flex justify-content-between" th:each="i : ${p.items}">
+                    <span>
+                      <span th:text="${i.cantidad} + ' x ' + ${i.nombre}">1 x Producto</span>
+                      <small class="d-block text-muted" th:if="${i.personalizacion != null}" th:text="${i.personalizacion}">detalle</small>
+                    </span>
+                    <span th:text="'S/ ' + ${#numbers.formatDecimal(i.subtotal, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-md-5">
+                <h6>Seguimiento</h6>
+                <ul class="list-unstyled mb-0">
+                  <li class="mb-2" th:each="h : ${p.historial}">
+                    <span class="fw-medium" th:text="${h.estado}">PAGADO</span>
+                    <small class="d-block text-muted" th:text="${h.fecha}">fecha</small>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
