@@ -23,7 +23,6 @@ public class UsuarioDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Usuario usuario = usuarioRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
-        // el rol de la base (ADMIN / CLIENTE) se convierte en ROLE_ADMIN / ROLE_CLIENTE
         return new UsuarioPrincipal(usuario, List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().getNombre())));
     }
 }

@@ -65,8 +65,6 @@ public class PedidoService {
         this.metodoPagoRepository = metodoPagoRepository;
     }
 
-    // Todo ocurre en UNA transaccion: si algo falla (por ejemplo falta stock) no se guarda nada
-    // y el stock de los productos vuelve a su valor anterior.
     @Transactional
     public PedidoResponse crear(PedidoRequest request, Integer idUsuario) {
         if (request == null || request.items() == null || request.items().isEmpty()) {
@@ -84,7 +82,6 @@ public class PedidoService {
         EstadoPedido pendiente = estado("PENDIENTE");
         EstadoPedido pagado = estado("PAGADO");
 
-        // se bloquean los productos siempre en el mismo orden para evitar bloqueos cruzados
         List<ItemRequest> items = new ArrayList<>(request.items());
         items.sort(Comparator.comparing(ItemRequest::idProducto));
 
@@ -108,7 +105,6 @@ public class PedidoService {
                 producto.setStock(disponible - cantidad);
             }
 
-            // el precio sale de la base de datos; solo el catering (que se arma en el modal) trae su precio calculado
             BigDecimal precio = producto.isConfigurable() ? item.precio() : producto.getPrecioFinal();
             if (precio == null || precio.signum() <= 0) {
                 throw new IllegalArgumentException("Precio no valido para \"" + producto.getNombre() + "\"");
@@ -177,7 +173,6 @@ public class PedidoService {
                 respuesta, opGravada, igv, total);
     }
 
-    // Flujo permitido: de un estado solo se puede pasar a los que aparecen aqui
     private static final Map<String, List<String>> TRANSICIONES = Map.of(
             "PENDIENTE", List.of("PAGADO", "CANCELADO"),
             "PAGADO", List.of("EN_PREPARACION", "CANCELADO"),
@@ -208,7 +203,6 @@ public class PedidoService {
         registrarEstado(pedido, destino, "Cambio de estado hecho por el administrador", LocalDateTime.now(), idAdmin);
     }
 
-    // al cancelar, las unidades vuelven al stock
     private void devolverStock(Integer idPedido) {
         for (DetallePedido detalle : detalleRepository.findByIdPedidoOrderByIdDetalleAsc(idPedido)) {
             productoRepository.buscarParaComprar(detalle.getIdProducto()).ifPresent(producto -> {

@@ -78,8 +78,6 @@ public class Producto {
     @Column(name = "fecha_creacion", insertable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 
-    // ---------- ayudas para las plantillas ----------
-
     public boolean isEnOferta() {
         return precioOferta != null;
     }
@@ -138,8 +136,6 @@ public class Producto {
         return "/assets/img/" + imagen;
     }
 
-    // El campo "detalle" guarda: una linea de introduccion, lineas "icono|titulo|descripcion"
-    // (o "titulo|descripcion") y una linea final que empieza con "TIP:"
     private List<String> lineasDetalle() {
         List<String> lineas = new ArrayList<>();
         if (detalle == null) {
@@ -187,7 +183,6 @@ public class Producto {
         return lista;
     }
 
-    // ---------- getters y setters ----------
 
     public Integer getIdProducto() {
         return idProducto;

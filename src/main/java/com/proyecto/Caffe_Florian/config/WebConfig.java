@@ -17,8 +17,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${app.uploads-dir:uploads}")
     private String carpeta;
 
-    // las imagenes que sube el administrador se guardan en una carpeta del disco
-    // y se sirven en la direccion /uploads/...
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         try {

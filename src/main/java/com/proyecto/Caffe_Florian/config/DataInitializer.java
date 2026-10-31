@@ -9,8 +9,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-// Al arrancar crea el administrador (con la clave encriptada) si todavia no existe.
-// El correo y la clave se escriben en application.properties.
 @Component
 public class DataInitializer implements CommandLineRunner {
 

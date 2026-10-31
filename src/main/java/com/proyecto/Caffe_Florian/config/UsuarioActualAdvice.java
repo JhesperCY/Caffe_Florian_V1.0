@@ -6,7 +6,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-// Pone "usuarioActual" disponible en TODAS las plantillas (navbar: Ingresar / nombre / admin)
 @ControllerAdvice
 public class UsuarioActualAdvice {
 

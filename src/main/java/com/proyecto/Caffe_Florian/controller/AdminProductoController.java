@@ -81,7 +81,6 @@ public class AdminProductoController {
                           Model model,
                           RedirectAttributes redirect) {
 
-        // la categoria llega solo con su id: se reemplaza por la entidad real de la base de datos
         Integer idCategoria = producto.getCategoria() != null ? producto.getCategoria().getIdCategoria() : null;
         Optional<Categoria> categoria = idCategoria != null ? categoriaRepository.findById(idCategoria) : Optional.empty();
         if (categoria.isEmpty()) {

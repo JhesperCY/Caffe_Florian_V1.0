@@ -26,7 +26,6 @@ public class PedidoController {
         this.pedidoService = pedidoService;
     }
 
-    // la compra se guarda a nombre del usuario que inicio sesion
     @PostMapping
     public PedidoResponse crear(@RequestBody PedidoRequest request, @AuthenticationPrincipal UsuarioPrincipal usuario) {
         return pedidoService.crear(request, usuario.getIdUsuario());

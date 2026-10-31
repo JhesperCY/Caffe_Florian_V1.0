@@ -280,7 +280,6 @@ function agregarCateringAlCarrito(tipo, nombreEvento) {
   agregarAlCarrito(nombre, total, idProducto, null);
 }
 
-// despues de comprar, el catalogo se recarga para mostrar el stock actualizado
 document.addEventListener('DOMContentLoaded', function () {
   const modalExito = document.getElementById('modalCompraExitosa');
   if (modalExito) {

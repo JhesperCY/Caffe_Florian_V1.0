@@ -59,7 +59,6 @@ function actualizarCarritoUI() {
   cartCount.style.display = 'inline-block';
 }
 
-// idProducto y stock son opcionales: stock vacio = producto sin control de stock (catering, suscripciones)
 function agregarAlCarrito(nombre, precio, idProducto, stock) {
   const limite = limiteDeStock(stock);
   const existingItem = carrito.find(item => item.nombre === nombre);
