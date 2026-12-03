@@ -1,4 +1,46 @@
-let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+const usuarioCarrito = document.querySelector('meta[name="usuario-id"]')?.content;
+const claveCarrito = 'carrito:' + (usuarioCarrito || 'visitante');
+let carrito = leerCarrito(claveCarrito);
+
+function leerCarrito(clave) {
+  try {
+    const datos = JSON.parse(localStorage.getItem(clave));
+    return Array.isArray(datos) ? datos.filter(item =>
+      item && typeof item.nombre === 'string' && Number.isFinite(item.precio)
+      && Number.isInteger(item.idProducto) && Number.isInteger(item.cantidad) && item.cantidad > 0
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+if (usuarioCarrito) {
+  const pendientes = leerCarrito('carrito:visitante');
+  for (const item of pendientes) {
+    const existente = carrito.find(linea => mismaLinea(linea, item));
+    if (existente) {
+      existente.stock = item.stock;
+      existente.precio = item.precio;
+      existente.cantidad = Math.min(existente.cantidad + item.cantidad, item.stock ?? Infinity);
+    } else {
+      carrito.push(item);
+    }
+  }
+  if (pendientes.length) {
+    guardarCarrito();
+    localStorage.removeItem('carrito:visitante');
+  }
+}
+
+// Las claves anteriores mezclaban los datos de todas las cuentas.
+for (const clave of ['carrito', 'tarjetaGuardada', 'ultimaBoleta']) {
+  localStorage.removeItem(clave);
+}
+
+function mismaLinea(a, b) {
+  return a.idProducto === b.idProducto && a.plan === b.plan && a.personas === b.personas
+    && a.preferencias === b.preferencias;
+}
 
 function limiteDeStock(stock) {
   if (stock === undefined || stock === null || stock === '') return null;
@@ -11,7 +53,7 @@ function llegoAlLimite(item) {
 }
 
 function guardarCarrito() {
-  localStorage.setItem('carrito', JSON.stringify(carrito));
+  localStorage.setItem(claveCarrito, JSON.stringify(carrito));
 }
 
 function actualizarCarritoUI() {
@@ -34,10 +76,11 @@ function actualizarCarritoUI() {
     const subtotal = item.precio * item.cantidad;
     total += subtotal;
     const sinMas = llegoAlLimite(item);
-    carritoItems.innerHTML += `
+    const fila = document.createElement('div');
+    fila.innerHTML = `
     <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
       <div>
-        <h6 class="mb-0">${item.nombre}</h6>
+        <h6 class="mb-0"></h6>
         <small class="text-muted">S/ ${item.precio.toFixed(2)} c/u</small>
         ${sinMas ? '<br><small class="text-danger">Stock maximo alcanzado</small>' : ''}
       </div>
@@ -51,6 +94,8 @@ function actualizarCarritoUI() {
       </div>
     </div>
   `;
+    fila.querySelector('h6').textContent = item.nombre;
+    carritoItems.append(fila.firstElementChild);
   });
 
   totalAmount.textContent = `S/ ${total.toFixed(2)}`;
@@ -59,9 +104,11 @@ function actualizarCarritoUI() {
   cartCount.style.display = 'inline-block';
 }
 
-function agregarAlCarrito(nombre, precio, idProducto, stock) {
+function agregarAlCarrito(nombre, precio, idProducto, stock, configuracion = {}) {
+  if (!Number.isInteger(idProducto) || !Number.isFinite(precio)) return false;
   const limite = limiteDeStock(stock);
-  const existingItem = carrito.find(item => item.nombre === nombre);
+  const linea = { nombre, precio, cantidad: 1, idProducto, stock: limite, ...configuracion };
+  const existingItem = carrito.find(item => mismaLinea(item, linea));
 
   if (existingItem) {
     if (limite !== null) existingItem.stock = limite;
@@ -69,19 +116,22 @@ function agregarAlCarrito(nombre, precio, idProducto, stock) {
       alert('Solo hay ' + existingItem.stock + ' unidad(es) disponible(s) de "' + nombre + '".');
       return;
     }
+    existingItem.precio = precio;
+    existingItem.nombre = nombre;
     existingItem.cantidad++;
   } else {
     if (limite !== null && limite < 1) {
       alert('"' + nombre + '" esta agotado.');
       return;
     }
-    carrito.push({ nombre, precio, cantidad: 1, idProducto: idProducto || null, stock: limite });
+    carrito.push(linea);
   }
   guardarCarrito();
   actualizarCarritoUI();
 
   const offcanvas = new bootstrap.Offcanvas(document.getElementById('carritoOffcanvas'));
   offcanvas.show();
+  return true;
 }
 
 function cambiarCantidad(index, cambio) {

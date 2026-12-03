@@ -9,17 +9,21 @@ public class PedidoVista {
     private final String fecha;
     private final String cliente;
     private final String estado;
+    private final String direccion;
     private final BigDecimal total;
+    private final boolean boletaDisponible;
     private final List<ItemVista> items;
     private final List<HistorialVista> historial;
     private final List<String> siguientes;
 
-    public PedidoVista(Integer idPedido, String fecha, String cliente, String estado, BigDecimal total, List<ItemVista> items, List<HistorialVista> historial, List<String> siguientes) {
+    public PedidoVista(Integer idPedido, String fecha, String cliente, String estado, String direccion, BigDecimal total, boolean boletaDisponible, List<ItemVista> items, List<HistorialVista> historial, List<String> siguientes) {
         this.idPedido = idPedido;
         this.fecha = fecha;
         this.cliente = cliente;
         this.estado = estado;
+        this.direccion = direccion;
         this.total = total;
+        this.boletaDisponible = boletaDisponible;
         this.items = items;
         this.historial = historial;
         this.siguientes = siguientes;
@@ -41,9 +45,15 @@ public class PedidoVista {
         return estado;
     }
 
+    public String getDireccion() {
+        return direccion;
+    }
+
     public BigDecimal getTotal() {
         return total;
     }
+
+    public boolean isBoletaDisponible() { return boletaDisponible; }
 
     public List<ItemVista> getItems() {
         return items;

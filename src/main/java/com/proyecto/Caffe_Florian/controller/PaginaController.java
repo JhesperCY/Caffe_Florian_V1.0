@@ -16,11 +16,6 @@ public class PaginaController {
         return "nosotros";
     }
 
-    @GetMapping("/contacto")
-    public String contacto() {
-        return "contacto";
-    }
-
     @GetMapping("/proveedores")
     public String proveedores() {
         return "proveedores";

@@ -1,290 +1,331 @@
+let cotizacionActual = null;
+let enviandoCompra = false;
+const claveCompraPendiente = 'compraPendiente:' + usuarioCarrito;
+const claveTarjeta = 'tarjetaTerminacion:' + usuarioCarrito;
+let reemplazandoTarjeta = false;
+
 function formatMoney(valor) {
-  return 'S/ ' + valor.toFixed(2);
+  return 'S/ ' + Number(valor).toFixed(2);
 }
 
-function calcularTotalCarrito() {
-  return carrito.reduce((suma, item) => suma + (item.precio * item.cantidad), 0);
+function modalCompra(id) {
+  return bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
 }
 
-function abrirResumenCompra() {
-  const sesion = document.querySelector('meta[name="usuario-logueado"]');
-  if (!sesion || sesion.content !== 'true') {
+function abrirDespuesDeCerrar(elemento, instancia, siguiente, evento) {
+  if (!elemento.classList.contains('show') || !instancia) {
+    siguiente();
+    return;
+  }
+  elemento.addEventListener(evento, siguiente, { once: true });
+  instancia.hide();
+}
+
+function itemsCheckout() {
+  return carrito.map(({ idProducto, cantidad, plan, personas, preferencias }) =>
+    ({ idProducto, cantidad, plan, personas, preferencias }));
+}
+
+function compraPendiente() {
+  try {
+    return JSON.parse(sessionStorage.getItem(claveCompraPendiente));
+  } catch {
+    return null;
+  }
+}
+
+function mostrarCotizacion(cotizacion) {
+  cotizacionActual = cotizacion;
+  const resumen = document.getElementById('resumenItems');
+  resumen.replaceChildren();
+  for (const item of cotizacion.items) {
+    const fila = document.createElement('div');
+    fila.className = 'd-flex justify-content-between gap-3 mb-2';
+    const nombre = document.createElement('span');
+    nombre.textContent = item.nombre + ' × ' + item.cantidad;
+    if (item.personalizacion) {
+      const detalle = document.createElement('small');
+      detalle.className = 'text-muted d-block';
+      detalle.textContent = item.personalizacion;
+      nombre.append(detalle);
+    }
+    const importe = document.createElement('span');
+    importe.className = 'text-nowrap';
+    importe.textContent = formatMoney(item.subtotal);
+    fila.append(nombre, importe);
+    resumen.append(fila);
+  }
+  document.getElementById('resumenTotal').textContent = formatMoney(cotizacion.total);
+  document.getElementById('confirmarTotal').textContent = formatMoney(cotizacion.total);
+}
+
+async function solicitarCompra(ruta, datos) {
+  const token = document.querySelector('meta[name="_csrf"]').content;
+  const cabecera = document.querySelector('meta[name="_csrf_header"]').content;
+  const respuesta = await fetch(ruta, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', [cabecera]: token },
+    body: JSON.stringify(datos),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (respuesta.redirected || respuesta.status === 401 || respuesta.status === 403) {
+    window.location.href = '/login?requiereLogin';
+    throw new Error('Inicia sesión para continuar.');
+  }
+  const resultado = await respuesta.json();
+  if (!respuesta.ok) {
+    const error = new Error(resultado.mensaje || 'No se pudo procesar la compra.');
+    error.rechazado = respuesta.status >= 400 && respuesta.status < 500;
+    error.cotizacion = resultado.cotizacion;
+    throw error;
+  }
+  return resultado;
+}
+
+async function abrirResumenCompra() {
+  if (!usuarioCarrito) {
     window.location.href = '/login?requiereLogin';
     return;
   }
+  if (enviandoCompra) return;
+  const pendiente = compraPendiente();
+  if (!pendiente && carrito.length === 0) return;
 
-  if (carrito.length === 0) return;
-
-  const resumenItems = document.getElementById('resumenItems');
-  resumenItems.innerHTML = '';
-
-  carrito.forEach(item => {
-    resumenItems.innerHTML += `
-      <div class="d-flex justify-content-between mb-2">
-        <span>${item.nombre} x${item.cantidad}</span>
-        <span>${formatMoney(item.precio * item.cantidad)}</span>
-      </div>
-    `;
-  });
-
-  document.getElementById('resumenTotal').textContent = formatMoney(calcularTotalCarrito());
-
-  const offcanvasActivo = bootstrap.Offcanvas.getInstance(document.getElementById('carritoOffcanvas'));
-  if (offcanvasActivo) offcanvasActivo.hide();
-
-  new bootstrap.Modal(document.getElementById('modalResumenCompra')).show();
-}
-
-function irAConfirmacion() {
-  bootstrap.Modal.getInstance(document.getElementById('modalResumenCompra')).hide();
-
-  document.getElementById('confirmarTotal').textContent = formatMoney(calcularTotalCarrito());
-  pintarMediosDePago();
-
-  new bootstrap.Modal(document.getElementById('modalConfirmarCompra')).show();
-}
-
-function pintarMediosDePago() {
-  const lista = document.getElementById('medioPagoLista');
-  const tarjeta = JSON.parse(localStorage.getItem('tarjetaGuardada'));
-
-  let html = `
-    <div class="d-flex align-items-center gap-2 border rounded p-2 mb-2">
-      <input class="form-check-input mt-0" type="radio" name="medioPago" id="pagoYape" value="yape">
-      <label class="form-check-label mb-0" for="pagoYape">Yape</label>
-    </div>
-  `;
-
-  if (tarjeta) {
-    html += `
-      <div class="d-flex align-items-center gap-2 border rounded p-2">
-        <input class="form-check-input mt-0" type="radio" name="medioPago" id="pagoTarjeta" value="tarjeta">
-        <label class="form-check-label mb-0" for="pagoTarjeta">
-          Tarjeta terminada en ${tarjeta.ultimos4} - ${tarjeta.titular}
-        </label>
-      </div>
-    `;
+  enviandoCompra = true;
+  try {
+    mostrarCotizacion(pendiente?.cotizacion ?? await solicitarCompra('/api/pedidos/cotizacion', itemsCheckout()));
+    const panel = document.getElementById('carritoOffcanvas');
+    abrirDespuesDeCerrar(panel, bootstrap.Offcanvas.getInstance(panel), () => {
+      if (pendiente) {
+        prepararConfirmacion(pendiente);
+        modalCompra('modalConfirmarCompra').show();
+      } else {
+        modalCompra('modalResumenCompra').show();
+      }
+    }, 'hidden.bs.offcanvas');
+  } catch (error) {
+    alert(error.rechazado ? error.message : 'No se pudo cotizar el carrito. Intenta de nuevo.');
+  } finally {
+    enviandoCompra = false;
   }
-
-  lista.innerHTML = html;
-  document.getElementById('btnPagarFinalizar').disabled = true;
-
-  lista.querySelectorAll('input[name="medioPago"]').forEach(input => {
-    input.addEventListener('change', () => {
-      document.getElementById('btnPagarFinalizar').disabled = false;
-    });
-  });
 }
 
-function abrirNuevaTarjeta() {
-  bootstrap.Modal.getInstance(document.getElementById('modalConfirmarCompra')).hide();
-  new bootstrap.Modal(document.getElementById('modalNuevaTarjeta')).show();
+function estadoConfirmacion(mensaje = '') {
+  const aviso = document.getElementById('avisoCompra');
+  aviso.textContent = mensaje;
+  aviso.hidden = !mensaje;
+}
+
+function leerTarjeta() {
+  const valor = localStorage.getItem(claveTarjeta);
+  return /^[0-9]{4}$/.test(valor) ? valor : null;
+}
+
+function limpiarCamposTarjeta() {
+  for (const id of ['tarjetaNumero', 'tarjetaVence', 'tarjetaCodigo']) {
+    document.getElementById(id).value = '';
+  }
+}
+
+function actualizarTarjeta(pendiente = compraPendiente()) {
+  const activa = document.getElementById('pagoTarjeta').checked;
+  const terminacion = pendiente ? pendiente.pedido.tarjetaTerminacion : leerTarjeta();
+  document.getElementById('tarjetaResumen').textContent = terminacion ? '•••• ' + terminacion : '';
+  document.getElementById('panelTarjeta').hidden = !activa || Boolean(pendiente);
+  const capturar = activa && !pendiente && (!terminacion || reemplazandoTarjeta);
+  document.getElementById('datosTarjeta').hidden = !capturar;
+  document.getElementById('btnCambiarTarjeta').hidden = !activa || !terminacion || capturar || Boolean(pendiente);
 }
 
 function guardarTarjeta() {
-  const numero = document.getElementById('tarjetaNumero').value.replace(/\s/g, '');
-  const titular = document.getElementById('tarjetaTitular').value;
-  const vencimiento = document.getElementById('tarjetaVencimiento').value;
-
-  if (numero.length < 4 || titular.trim() === '' || vencimiento.trim() === '') {
-    alert('Completa todos los campos de la tarjeta');
+  if (!usuarioCarrito || compraPendiente() || !document.getElementById('pagoTarjeta').checked) return;
+  const numero = document.getElementById('tarjetaNumero');
+  const vence = document.getElementById('tarjetaVence');
+  const codigo = document.getElementById('tarjetaCodigo');
+  const digitos = numero.value.replace(/\s/g, '');
+  if (!/^[0-9]{16}$/.test(digitos)) {
+    estadoConfirmacion('Ingresa los 16 dígitos de la tarjeta.');
+    numero.focus();
     return;
   }
-
-  const tarjeta = {
-    ultimos4: numero.slice(-4),
-    titular: titular,
-    vencimiento: vencimiento
-  };
-
-  localStorage.setItem('tarjetaGuardada', JSON.stringify(tarjeta));
-
-  bootstrap.Modal.getInstance(document.getElementById('modalNuevaTarjeta')).hide();
-
-  pintarMediosDePago();
-  new bootstrap.Modal(document.getElementById('modalConfirmarCompra')).show();
+  if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(vence.value)) {
+    estadoConfirmacion('Ingresa un vencimiento en formato MM/AA.');
+    vence.focus();
+    return;
+  }
+  const [mes, anio] = vence.value.split('/').map(Number);
+  const hoy = new Date();
+  if (new Date(2000 + anio, mes, 1) <= hoy) {
+    estadoConfirmacion('La tarjeta está vencida. Usa un vencimiento futuro.');
+    vence.focus();
+    return;
+  }
+  if (!/^[0-9]{3}$/.test(codigo.value)) {
+    estadoConfirmacion('Ingresa el código de seguridad de tres dígitos.');
+    codigo.focus();
+    return;
+  }
+  localStorage.setItem(claveTarjeta, digitos.slice(-4));
+  limpiarCamposTarjeta();
+  reemplazandoTarjeta = false;
+  actualizarTarjeta();
+  estadoConfirmacion('Tarjeta guardada.');
+  document.getElementById('btnPagarFinalizar').focus();
 }
 
-function cabecerasJson() {
-  const cabeceras = { 'Content-Type': 'application/json' };
-  const token = document.querySelector('meta[name="_csrf"]');
-  const nombre = document.querySelector('meta[name="_csrf_header"]');
-  if (token && nombre) cabeceras[nombre.content] = token.content;
-  return cabeceras;
+function prepararConfirmacion(pendiente) {
+  const direccion = document.getElementById('direccionEntrega');
+  direccion.readOnly = Boolean(pendiente);
+  direccion.value = pendiente?.pedido.direccion ?? direccion.value;
+  document.querySelectorAll('input[name="medioPago"]').forEach(medio => {
+    medio.disabled = Boolean(pendiente);
+    if (pendiente) medio.checked = medio.value === pendiente.pedido.metodoPago;
+  });
+  document.getElementById('btnPagarFinalizar').textContent = pendiente
+    ? 'Verificar compra anterior' : 'Confirmar compra';
+  reemplazandoTarjeta = false;
+  limpiarCamposTarjeta();
+  actualizarTarjeta(pendiente);
+  document.getElementById('btnVerResumenActualizado').hidden = true;
+  estadoConfirmacion(pendiente ? 'Hay un intento pendiente de verificación. Puedes retomarlo desde aquí.' : '');
+}
+
+function irAConfirmacion() {
+  prepararConfirmacion(compraPendiente());
+  const resumen = document.getElementById('modalResumenCompra');
+  abrirDespuesDeCerrar(resumen, modalCompra(resumen.id), () =>
+    modalCompra('modalConfirmarCompra').show(), 'hidden.bs.modal');
+}
+
+function quitarLineasCompradas(items) {
+  for (const compra of items) {
+    const indice = carrito.findIndex(item => mismaLinea(item, compra));
+    if (indice >= 0) {
+      carrito[indice].cantidad -= compra.cantidad;
+      if (carrito[indice].cantidad <= 0) carrito.splice(indice, 1);
+    }
+  }
+  guardarCarrito();
+  actualizarCarritoUI();
 }
 
 async function confirmarPago() {
   const boton = document.getElementById('btnPagarFinalizar');
-  const medio = document.querySelector('input[name="medioPago"]:checked');
-  if (!medio) return;
+  if (enviandoCompra || !cotizacionActual) return;
 
-  if (carrito.some(item => !item.idProducto)) {
-    alert('Tu carrito tiene productos de una version anterior. Vacialo y vuelve a agregarlos.');
-    return;
+  let pendiente = compraPendiente();
+  if (!pendiente) {
+    const medio = document.querySelector('input[name="medioPago"]:checked');
+    const direccion = document.getElementById('direccionEntrega');
+    if (!direccion.value.trim() || !direccion.reportValidity()) {
+      estadoConfirmacion('Ingresa la dirección de entrega o del evento.');
+      direccion.focus();
+      return;
+    }
+    if (!medio) {
+      estadoConfirmacion('Elige un medio de pago.');
+      return;
+    }
+    const tarjetaTerminacion = medio.value === 'TARJETA' ? leerTarjeta() : undefined;
+    if (medio.value === 'TARJETA' && (!tarjetaTerminacion || reemplazandoTarjeta)) {
+      estadoConfirmacion('Guarda la tarjeta antes de confirmar la compra.');
+      document.getElementById('tarjetaNumero').focus();
+      return;
+    }
+    const items = itemsCheckout();
+    if (!items.length) return;
+
+    pendiente = {
+      pedido: {
+        intento: crypto.randomUUID(),
+        metodoPago: medio.value,
+        tarjetaTerminacion,
+        direccion: direccion.value.trim(),
+        totalConfirmado: cotizacionActual.total,
+        items
+      },
+      cotizacion: cotizacionActual
+    };
+    sessionStorage.setItem(claveCompraPendiente, JSON.stringify(pendiente));
   }
 
-  const tarjeta = JSON.parse(localStorage.getItem('tarjetaGuardada'));
-  const pedido = {
-    metodoPago: medio.value === 'tarjeta' ? 'TARJETA' : 'YAPE',
-    referencia: medio.value === 'tarjeta' && tarjeta ? tarjeta.ultimos4 : null,
-    direccion: 'Av. Los Cafetales 123, Lima',
-    items: carrito.map(item => ({
-      idProducto: item.idProducto,
-      cantidad: item.cantidad,
-      precio: item.precio,
-      nombre: item.nombre
-    }))
-  };
-
+  enviandoCompra = true;
   boton.disabled = true;
+  estadoConfirmacion('Verificando el pedido…');
+
+  let datos;
   try {
-    const respuesta = await fetch('/api/pedidos', {
-      method: 'POST',
-      headers: cabecerasJson(),
-      body: JSON.stringify(pedido)
-    });
-    if (respuesta.redirected || respuesta.status === 401 || respuesta.status === 403) {
-      alert('Tu sesion termino. Inicia sesion de nuevo para finalizar la compra.');
-      window.location.href = '/login?requiereLogin';
-      return;
-    }
-    const datos = await respuesta.json();
-
-    if (!respuesta.ok) {
-      alert(datos.mensaje || 'No se pudo completar la compra');
-      boton.disabled = false;
-      return;
-    }
-
-    const boleta = {
-      numero: datos.serie + '-' + String(datos.numero).padStart(7, '0'),
-      fecha: datos.fecha,
-      hora: datos.hora,
-      items: datos.items.map(i => ({ nombre: i.nombre, cantidad: i.cantidad, precio: i.precioUnitario })),
-      gravada: datos.opGravada,
-      igv: datos.igv,
-      total: datos.total
-    };
-    localStorage.setItem('ultimaBoleta', JSON.stringify(boleta));
-
-    carrito = [];
-    localStorage.setItem('carrito', JSON.stringify(carrito));
-    actualizarCarritoUI();
-
-    bootstrap.Modal.getInstance(document.getElementById('modalConfirmarCompra')).hide();
-    new bootstrap.Modal(document.getElementById('modalCompraExitosa')).show();
+    datos = await solicitarCompra('/api/pedidos', pendiente.pedido);
   } catch (error) {
-    alert('No se pudo conectar con el servidor. Intenta de nuevo.');
+    if (error.rechazado) {
+      sessionStorage.removeItem(claveCompraPendiente);
+      prepararConfirmacion(null);
+      if (error.cotizacion) {
+        mostrarCotizacion(error.cotizacion);
+        document.getElementById('btnVerResumenActualizado').hidden = false;
+      }
+      estadoConfirmacion(error.message);
+    } else {
+      prepararConfirmacion(pendiente);
+      estadoConfirmacion('La respuesta quedó pendiente. Usa «Verificar compra anterior» para consultar el mismo intento.');
+    }
+    return;
+  } finally {
+    enviandoCompra = false;
     boton.disabled = false;
   }
+
+  sessionStorage.removeItem(claveCompraPendiente);
+  quitarLineasCompradas(pendiente.pedido.items);
+  document.getElementById('direccionEntrega').value = '';
+  document.querySelectorAll('input[name="medioPago"]').forEach(medio => { medio.checked = false; });
+  prepararConfirmacion(null);
+  document.getElementById('btnVerResumenActualizado').hidden = true;
+  const enlace = document.getElementById('descargarBoleta');
+  enlace.href = '/mis-pedidos/' + datos.idPedido + '/boleta.pdf';
+  document.getElementById('pedidoConfirmado').textContent = 'Pedido #' + datos.idPedido
+    + ' · ' + formatMoney(datos.total);
+  const confirmacion = document.getElementById('modalConfirmarCompra');
+  abrirDespuesDeCerrar(confirmacion, modalCompra(confirmacion.id), () =>
+    modalCompra('modalCompraExitosa').show(), 'hidden.bs.modal');
 }
 
-function descargarComprobantePDF() {
-  const boleta = JSON.parse(localStorage.getItem('ultimaBoleta'));
-  if (!boleta) return;
+function volverAlResumen() {
+  const confirmacion = document.getElementById('modalConfirmarCompra');
+  abrirDespuesDeCerrar(confirmacion, modalCompra(confirmacion.id), () =>
+    modalCompra('modalResumenCompra').show(), 'hidden.bs.modal');
+}
 
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF('p', 'mm', 'a4');
+document.getElementById('modalConfirmarCompra')?.addEventListener('hide.bs.modal', evento => {
+  if (enviandoCompra) evento.preventDefault();
+  else limpiarCamposTarjeta();
+});
+document.getElementById('modalCompraExitosa')?.addEventListener('hidden.bs.modal', () => {
+  if (document.getElementById('listaProductos')) location.reload();
+});
 
-  doc.setFontSize(8);
-  doc.text('COMPROBANTE DE PAGO', 15, 12);
-
-  doc.setFontSize(11);
-  doc.text('Razon Social: Caffe Florian E.I.R.L.', 15, 25);
-  doc.text('RUC: 20999999999', 15, 31);
-  doc.text('Direccion: Av. Los Cafetales 123, Lima - San Isidro', 15, 37);
-
-  doc.setFontSize(12);
-  doc.setFont(undefined, 'bold');
-  doc.text('BOLETA DE VENTA ELECTRONICA', 125, 25);
-  doc.text(boleta.numero, 145, 32);
-  doc.setFont(undefined, 'normal');
-
-  doc.setFontSize(10);
-  doc.text('Fecha de emision: ' + boleta.fecha + '   Hora: ' + boleta.hora, 15, 50);
-
-  let y = 62;
-  doc.setFont(undefined, 'bold');
-  doc.text('DESCRIPCION', 15, y);
-  doc.text('CANT.', 120, y);
-  doc.text('P. UNIT S/', 145, y);
-  doc.text('IMPORTE S/', 175, y);
-  doc.setFont(undefined, 'normal');
-  y += 4;
-  doc.line(15, y, 195, y);
-  y += 6;
-
-  boleta.items.forEach(item => {
-    doc.text(item.nombre, 15, y);
-    doc.text(String(item.cantidad), 122, y);
-    doc.text(item.precio.toFixed(2), 145, y);
-    doc.text((item.precio * item.cantidad).toFixed(2), 175, y);
-    y += 7;
+document.querySelectorAll('input[name="medioPago"]').forEach(medio => {
+  medio.addEventListener('change', () => {
+    reemplazandoTarjeta = false;
+    limpiarCamposTarjeta();
+    actualizarTarjeta();
+    estadoConfirmacion();
   });
-
-  y += 4;
-  doc.line(15, y, 195, y);
-  y += 8;
-
-  doc.text('Operacion Gravada S/:', 130, y);
-  doc.text(boleta.gravada.toFixed(2), 175, y);
-  y += 6;
-  doc.text('IGV S/:', 130, y);
-  doc.text(boleta.igv.toFixed(2), 175, y);
-  y += 6;
-  doc.setFont(undefined, 'bold');
-  doc.text('MONTO TOTAL S/:', 130, y);
-  doc.text(boleta.total.toFixed(2), 175, y);
-  doc.setFont(undefined, 'normal');
-
-  y += 15;
-  doc.setFontSize(8);
-  doc.text('Representacion de prueba de Boleta de Venta electronica.', 15, y);
-
-  doc.save('boleta-caffe-florian.pdf');
-}
-
-function actualizarTotalCatering(tipo) {
-  const seleccionado = document.querySelector(`input[name="servicioCatering_${tipo}"]:checked`);
-  const precioUnitario = parseFloat(seleccionado.dataset.precio);
-  const personas = parseInt(document.getElementById(`cateringPersonas_${tipo}`).value) || 0;
-  const total = precioUnitario * personas;
-  document.getElementById(`totalCatering_${tipo}`).textContent = 'S/ ' + total.toFixed(2);
-}
-
-function obtenerSeleccionados(selectorClase) {
-  return Array.from(document.querySelectorAll(selectorClase + ':checked')).map(el => el.dataset.etiqueta);
-}
-
-function agregarCateringAlCarrito(tipo, nombreEvento) {
-  const seleccionado = document.querySelector(`input[name="servicioCatering_${tipo}"]:checked`);
-  const precioUnitario = parseFloat(seleccionado.dataset.precio);
-  const personas = parseInt(document.getElementById(`cateringPersonas_${tipo}`).value) || 0;
-  const total = precioUnitario * personas;
-
-  const postres = obtenerSeleccionados(`.catering-postre-${tipo}`);
-  const cafes = obtenerSeleccionados(`.catering-cafe-${tipo}`);
-  const preparaciones = obtenerSeleccionados(`.catering-prep-${tipo}`);
-  const alergias = obtenerSeleccionados(`.catering-alergia-${tipo}`);
-
-  let nombre = nombreEvento + ' - ' + seleccionado.labels[0].textContent.trim() + ' x' + personas + ' personas';
-  if (postres.length > 0) nombre += ' | Postres: ' + postres.join(', ');
-  if (cafes.length > 0) nombre += ' | Cafe: ' + cafes.join(', ');
-  if (preparaciones.length > 0) nombre += ' | Preparacion: ' + preparaciones.join(', ');
-  if (alergias.length > 0) nombre += ' | Restricciones: ' + alergias.join(', ');
-
-  const claveModal = 'modalCatering' + tipo.charAt(0).toUpperCase() + tipo.slice(1);
-  const botonProducto = document.querySelector('[data-bs-target="#' + claveModal + '"][data-producto-id]');
-  const idProducto = botonProducto ? parseInt(botonProducto.dataset.productoId, 10) : null;
-
-  agregarAlCarrito(nombre, total, idProducto, null);
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-  const modalExito = document.getElementById('modalCompraExitosa');
-  if (modalExito) {
-    modalExito.addEventListener('hidden.bs.modal', function () {
-      if (document.getElementById('listaProductos')) location.reload();
-    });
-  }
+});
+document.getElementById('btnCambiarTarjeta')?.addEventListener('click', () => {
+  reemplazandoTarjeta = true;
+  actualizarTarjeta();
+  document.getElementById('tarjetaNumero').focus();
+});
+document.getElementById('btnGuardarTarjeta')?.addEventListener('click', guardarTarjeta);
+document.getElementById('tarjetaNumero')?.addEventListener('input', evento => {
+  const digitos = evento.target.value.replace(/\D/g, '').slice(0, 16);
+  evento.target.value = (digitos.match(/.{1,4}/g) ?? []).join(' ');
+});
+document.getElementById('tarjetaVence')?.addEventListener('input', evento => {
+  const digitos = evento.target.value.replace(/\D/g, '').slice(0, 4);
+  evento.target.value = digitos.length > 2 ? digitos.slice(0, 2) + '/' + digitos.slice(2) : digitos;
+});
+document.getElementById('tarjetaCodigo')?.addEventListener('input', evento => {
+  evento.target.value = evento.target.value.replace(/\D/g, '').slice(0, 3);
 });

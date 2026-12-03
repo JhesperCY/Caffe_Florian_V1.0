@@ -20,7 +20,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/mis-pedidos", "/api/pedidos/**").authenticated()
+                        .requestMatchers("/mis-pedidos", "/mis-pedidos/**", "/api/pedidos/**").authenticated()
                         .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/login")

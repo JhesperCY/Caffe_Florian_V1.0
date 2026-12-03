@@ -20,23 +20,23 @@
                 <ul class="list-group list-group-flush mb-3">
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_recepciones"
-                      id="servRecepcionesBasico" data-precio="10.00" checked
+                      id="servRecepcionesBasico" value="basico" th:attr="data-precio=${catering['modalCateringRecepciones'].tarifas['basico']}" checked
                       onchange="actualizarTotalCatering('recepciones')">
                     <label class="form-check-label flex-grow-1" for="servRecepcionesBasico">Solo Cafe</label>
-                    <span class="text-muted small">S/ 10.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringRecepciones'].tarifas['basico'], 1, 2)} + ' /persona'">S/ 10.00 /persona</span>
                   </li>
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_recepciones"
-                      id="servRecepcionesMedio" data-precio="16.00" onchange="actualizarTotalCatering('recepciones')">
+                      id="servRecepcionesMedio" value="medio" th:attr="data-precio=${catering['modalCateringRecepciones'].tarifas['medio']}" onchange="actualizarTotalCatering('recepciones')">
                     <label class="form-check-label flex-grow-1" for="servRecepcionesMedio">Cafe + Postre</label>
-                    <span class="text-muted small">S/ 16.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringRecepciones'].tarifas['medio'], 1, 2)} + ' /persona'">S/ 16.00 /persona</span>
                   </li>
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_recepciones"
-                      id="servRecepcionesPremium" data-precio="24.00" onchange="actualizarTotalCatering('recepciones')">
+                      id="servRecepcionesPremium" value="premium" th:attr="data-precio=${catering['modalCateringRecepciones'].tarifas['premium']}" onchange="actualizarTotalCatering('recepciones')">
                     <label class="form-check-label flex-grow-1" for="servRecepcionesPremium">Cafe + Postre
                       Premium</label>
-                    <span class="text-muted small">S/ 24.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringRecepciones'].tarifas['premium'], 1, 2)} + ' /persona'">S/ 24.00 /persona</span>
                   </li>
                 </ul>
 
@@ -107,17 +107,17 @@
 
                 <div class="mb-3">
                   <label class="form-label fw-bold">Cantidad de Personas (minimo 20)</label>
-                  <input type="number" class="form-control" id="cateringPersonas_recepciones" value="20" min="20"
+                  <input type="number" class="form-control" id="cateringPersonas_recepciones" th:value="${catering['modalCateringRecepciones'].minimo}" th:min="${catering['modalCateringRecepciones'].minimo}" max="500" required
                     oninput="actualizarTotalCatering('recepciones')">
                 </div>
 
                 <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
                   <span><i class="fa-solid fa-calculator me-1"></i>Total estimado:</span>
-                  <strong id="totalCatering_recepciones">S/ 200.00</strong>
+                  <strong id="totalCatering_recepciones" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringRecepciones'].tarifas['basico'] * catering['modalCateringRecepciones'].minimo, 1, 2)}">S/ 200.00</strong>
                 </div>
               </div>
               <div class="modal-footer">
-                <button type="button" class="btn btn-agregar" data-bs-dismiss="modal"
+                <button type="button" class="btn btn-agregar"
                   onclick="agregarCateringAlCarrito('recepciones', 'Catering Recepciones')">Agregar al carrito</button>
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
               </div>
@@ -142,23 +142,23 @@
                 <ul class="list-group list-group-flush mb-3">
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_corporativo"
-                      id="servCorporativoBasico" data-precio="8.00" checked
+                      id="servCorporativoBasico" value="basico" th:attr="data-precio=${catering['modalCateringCorporativo'].tarifas['basico']}" checked
                       onchange="actualizarTotalCatering('corporativo')">
                     <label class="form-check-label flex-grow-1" for="servCorporativoBasico">Solo Cafe</label>
-                    <span class="text-muted small">S/ 8.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringCorporativo'].tarifas['basico'], 1, 2)} + ' /persona'">S/ 8.00 /persona</span>
                   </li>
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_corporativo"
-                      id="servCorporativoMedio" data-precio="14.00" onchange="actualizarTotalCatering('corporativo')">
+                      id="servCorporativoMedio" value="medio" th:attr="data-precio=${catering['modalCateringCorporativo'].tarifas['medio']}" onchange="actualizarTotalCatering('corporativo')">
                     <label class="form-check-label flex-grow-1" for="servCorporativoMedio">Cafe + Postre</label>
-                    <span class="text-muted small">S/ 14.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringCorporativo'].tarifas['medio'], 1, 2)} + ' /persona'">S/ 14.00 /persona</span>
                   </li>
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_corporativo"
-                      id="servCorporativoPremium" data-precio="20.00" onchange="actualizarTotalCatering('corporativo')">
+                      id="servCorporativoPremium" value="premium" th:attr="data-precio=${catering['modalCateringCorporativo'].tarifas['premium']}" onchange="actualizarTotalCatering('corporativo')">
                     <label class="form-check-label flex-grow-1" for="servCorporativoPremium">Cafe + Postre
                       Premium</label>
-                    <span class="text-muted small">S/ 20.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringCorporativo'].tarifas['premium'], 1, 2)} + ' /persona'">S/ 20.00 /persona</span>
                   </li>
                 </ul>
 
@@ -229,17 +229,17 @@
 
                 <div class="mb-3">
                   <label class="form-label fw-bold">Cantidad de Personas (minimo 15)</label>
-                  <input type="number" class="form-control" id="cateringPersonas_corporativo" value="15" min="15"
+                  <input type="number" class="form-control" id="cateringPersonas_corporativo" th:value="${catering['modalCateringCorporativo'].minimo}" th:min="${catering['modalCateringCorporativo'].minimo}" max="500" required
                     oninput="actualizarTotalCatering('corporativo')">
                 </div>
 
                 <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
                   <span><i class="fa-solid fa-calculator me-1"></i>Total estimado:</span>
-                  <strong id="totalCatering_corporativo">S/ 120.00</strong>
+                  <strong id="totalCatering_corporativo" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringCorporativo'].tarifas['basico'] * catering['modalCateringCorporativo'].minimo, 1, 2)}">S/ 120.00</strong>
                 </div>
               </div>
               <div class="modal-footer">
-                <button type="button" class="btn btn-agregar" data-bs-dismiss="modal"
+                <button type="button" class="btn btn-agregar"
                   onclick="agregarCateringAlCarrito('corporativo', 'Catering Corporativo')">Agregar al carrito</button>
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
               </div>
@@ -265,24 +265,24 @@
                 <ul class="list-group list-group-flush mb-3">
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_exposiciones"
-                      id="servExposicionesBasico" data-precio="9.00" checked
+                      id="servExposicionesBasico" value="basico" th:attr="data-precio=${catering['modalCateringExposiciones'].tarifas['basico']}" checked
                       onchange="actualizarTotalCatering('exposiciones')">
                     <label class="form-check-label flex-grow-1" for="servExposicionesBasico">Solo Cafe</label>
-                    <span class="text-muted small">S/ 9.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringExposiciones'].tarifas['basico'], 1, 2)} + ' /persona'">S/ 9.00 /persona</span>
                   </li>
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_exposiciones"
-                      id="servExposicionesMedio" data-precio="15.00" onchange="actualizarTotalCatering('exposiciones')">
+                      id="servExposicionesMedio" value="medio" th:attr="data-precio=${catering['modalCateringExposiciones'].tarifas['medio']}" onchange="actualizarTotalCatering('exposiciones')">
                     <label class="form-check-label flex-grow-1" for="servExposicionesMedio">Cafe + Postre</label>
-                    <span class="text-muted small">S/ 15.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringExposiciones'].tarifas['medio'], 1, 2)} + ' /persona'">S/ 15.00 /persona</span>
                   </li>
                   <li class="list-group-item d-flex align-items-center gap-2">
                     <input class="form-check-input mt-0" type="radio" name="servicioCatering_exposiciones"
-                      id="servExposicionesPremium" data-precio="22.00"
+                      id="servExposicionesPremium" value="premium" th:attr="data-precio=${catering['modalCateringExposiciones'].tarifas['premium']}"
                       onchange="actualizarTotalCatering('exposiciones')">
                     <label class="form-check-label flex-grow-1" for="servExposicionesPremium">Cafe + Postre
                       Premium</label>
-                    <span class="text-muted small">S/ 22.00 /persona</span>
+                    <span class="text-muted small" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringExposiciones'].tarifas['premium'], 1, 2)} + ' /persona'">S/ 22.00 /persona</span>
                   </li>
                 </ul>
 
@@ -353,17 +353,17 @@
 
                 <div class="mb-3">
                   <label class="form-label fw-bold">Cantidad de Personas (minimo 30)</label>
-                  <input type="number" class="form-control" id="cateringPersonas_exposiciones" value="30" min="30"
+                  <input type="number" class="form-control" id="cateringPersonas_exposiciones" th:value="${catering['modalCateringExposiciones'].minimo}" th:min="${catering['modalCateringExposiciones'].minimo}" max="500" required
                     oninput="actualizarTotalCatering('exposiciones')">
                 </div>
 
                 <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
                   <span><i class="fa-solid fa-calculator me-1"></i>Total estimado:</span>
-                  <strong id="totalCatering_exposiciones">S/ 270.00</strong>
+                  <strong id="totalCatering_exposiciones" th:text="'S/ ' + ${#numbers.formatDecimal(catering['modalCateringExposiciones'].tarifas['basico'] * catering['modalCateringExposiciones'].minimo, 1, 2)}">S/ 270.00</strong>
                 </div>
               </div>
               <div class="modal-footer">
-                <button type="button" class="btn btn-agregar" data-bs-dismiss="modal"
+                <button type="button" class="btn btn-agregar"
                   onclick="agregarCateringAlCarrito('exposiciones', 'Catering Exposiciones')">Agregar al
                   carrito</button>
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cerrar</button>
