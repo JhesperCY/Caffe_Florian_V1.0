@@ -1,0 +1,13 @@
+<nav class="nav nav-pills gap-2 flex-wrap mb-4" aria-label="Administración"
+     xmlns:th="http://www.thymeleaf.org" th:fragment="menu(actual)">
+  <a class="nav-link border" th:classappend="${actual == 'dashboard'} ? ' bg-cafe-oscuro text-white' : ' text-body'"
+     th:attr="aria-current=${actual == 'dashboard'} ? 'page' : null" th:href="@{/admin}">Resumen</a>
+  <a class="nav-link border" th:classappend="${actual == 'productos'} ? ' bg-cafe-oscuro text-white' : ' text-body'"
+     th:attr="aria-current=${actual == 'productos'} ? 'page' : null" th:href="@{/admin/productos}">Productos</a>
+  <a class="nav-link border" th:classappend="${actual == 'pedidos'} ? ' bg-cafe-oscuro text-white' : ' text-body'"
+     th:attr="aria-current=${actual == 'pedidos'} ? 'page' : null" th:href="@{/admin/pedidos}">Pedidos</a>
+  <a class="nav-link border" th:classappend="${actual == 'usuarios'} ? ' bg-cafe-oscuro text-white' : ' text-body'"
+     th:attr="aria-current=${actual == 'usuarios'} ? 'page' : null" th:href="@{/admin/usuarios}">Usuarios</a>
+  <a class="nav-link border" th:classappend="${actual == 'contacto'} ? ' bg-cafe-oscuro text-white' : ' text-body'"
+     th:attr="aria-current=${actual == 'contacto'} ? 'page' : null" th:href="@{/admin/contacto}">Contacto</a>
+</nav>

@@ -6,6 +6,7 @@
   <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
 
   <main class="container my-5" style="max-width: 900px;">
+    <nav th:replace="~{admin/navegacion :: menu('productos')}"></nav>
     <h2 class="mb-4" th:text="${titulo}">Nuevo producto</h2>
 
     <form th:action="@{/admin/productos/guardar}" th:object="${producto}" method="post"

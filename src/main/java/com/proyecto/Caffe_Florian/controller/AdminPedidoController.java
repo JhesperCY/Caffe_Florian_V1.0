@@ -1,6 +1,5 @@
 package com.proyecto.Caffe_Florian.controller;
 
-import com.proyecto.Caffe_Florian.repository.UsuarioRepository;
 import com.proyecto.Caffe_Florian.security.UsuarioPrincipal;
 import com.proyecto.Caffe_Florian.service.PedidoConsultaService;
 import com.proyecto.Caffe_Florian.service.PedidoService;
@@ -22,14 +21,11 @@ public class AdminPedidoController {
 
     private final PedidoConsultaService consultaService;
     private final PedidoService pedidoService;
-    private final UsuarioRepository usuarioRepository;
 
     public AdminPedidoController(PedidoConsultaService consultaService,
-                                 PedidoService pedidoService,
-                                 UsuarioRepository usuarioRepository) {
+                                 PedidoService pedidoService) {
         this.consultaService = consultaService;
         this.pedidoService = pedidoService;
-        this.usuarioRepository = usuarioRepository;
     }
 
     @GetMapping("/pedidos")
@@ -52,11 +48,5 @@ public class AdminPedidoController {
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/pedidos";
-    }
-
-    @GetMapping("/usuarios")
-    public String usuarios(Model model) {
-        model.addAttribute("usuarios", usuarioRepository.findAllByOrderByIdUsuarioAsc());
-        return "admin/usuarios";
     }
 }

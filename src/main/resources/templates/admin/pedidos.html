@@ -6,6 +6,7 @@
   <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
 
   <main class="container my-5">
+    <nav th:replace="~{admin/navegacion :: menu('pedidos')}"></nav>
     <h2 class="mb-3">Todos los pedidos</h2>
 
     <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Mensaje</div>

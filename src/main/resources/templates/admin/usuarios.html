@@ -6,11 +6,18 @@
   <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
 
   <main class="container my-5">
-    <h2 class="mb-3">Usuarios registrados</h2>
+    <nav th:replace="~{admin/navegacion :: menu('usuarios')}"></nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <h1 class="h2 mb-0">Usuarios registrados</h1>
+      <a class="btn btn-cafe" th:href="@{/admin/usuarios/nuevo}">Agregar usuario</a>
+    </div>
+    <div class="alert alert-success" role="status" th:if="${mensaje != null}" th:text="${mensaje}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error != null}" th:text="${error}"></div>
+    <p class="text-secondary">Al eliminar una cuenta con historial, se desactiva y se conservan sus registros.</p>
     <div class="table-responsive">
       <table class="table table-bordered align-middle">
         <thead class="table-dark">
-          <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Telefono</th><th>Rol</th><th>Estado</th><th>Registro</th></tr>
+          <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           <tr th:each="u : ${usuarios}">
@@ -20,7 +27,17 @@
             <td th:text="${u.telefono != null} ? ${u.telefono} : '-'">-</td>
             <td><span class="badge" th:classappend="${u.rol.nombre == 'ADMIN'} ? 'bg-dark' : 'bg-secondary'" th:text="${u.rol.nombre}">CLIENTE</span></td>
             <td><span class="badge" th:classappend="${u.activo} ? 'bg-success' : 'bg-danger'" th:text="${u.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
-            <td th:text="${u.fechaRegistroTexto}">fecha</td>
+            <td th:text="${u.fechaRegistroTexto}">Fecha</td>
+            <td>
+              <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/usuarios/{id}/editar(id=${u.idUsuario})}">Editar</a>
+                <form th:if="${u.idUsuario != usuarioActual.idUsuario}"
+                      th:action="@{/admin/usuarios/{id}/eliminar(id=${u.idUsuario})}" method="post"
+                      onsubmit="return confirm('¿Quieres eliminar esta cuenta? Las cuentas con historial se desactivan.');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+              </div>
+            </td>
           </tr>
         </tbody>
       </table>

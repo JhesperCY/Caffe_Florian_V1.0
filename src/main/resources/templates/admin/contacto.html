@@ -4,6 +4,7 @@
 <body>
   <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
   <main class="container py-4">
+    <nav th:replace="~{admin/navegacion :: menu('contacto')}"></nav>
     <h1 class="h3 mb-4">Mensajes de contacto</h1>
     <p th:if="${#lists.isEmpty(mensajes)}">Todavía no hay mensajes.</p>
     <article class="card mb-3" th:each="mensaje : ${mensajes}">

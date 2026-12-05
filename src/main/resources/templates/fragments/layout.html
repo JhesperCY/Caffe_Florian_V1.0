@@ -37,6 +37,7 @@
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="/mis-pedidos">Mis pedidos</a></li>
               <li th:if="${usuarioActual.admin}"><hr class="dropdown-divider"></li>
+              <li th:if="${usuarioActual.admin}"><a class="dropdown-item" th:href="@{/admin}">Panel de administración</a></li>
               <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/productos">Administrar productos</a></li>
               <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/pedidos">Todos los pedidos</a></li>
               <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/usuarios">Usuarios</a></li>
