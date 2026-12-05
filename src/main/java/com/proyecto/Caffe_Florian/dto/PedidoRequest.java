@@ -1,6 +1,12 @@
 package com.proyecto.Caffe_Florian.dto;
 
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
-public record PedidoRequest(List<ItemRequest> items, String metodoPago, String referencia, String direccion) {
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+public record PedidoRequest(List<ItemRequest> items, String metodoPago, String direccion,
+                            UUID intento, BigDecimal totalConfirmado,
+                            @JsonInclude(JsonInclude.Include.NON_NULL) String tarjetaTerminacion) {
 }

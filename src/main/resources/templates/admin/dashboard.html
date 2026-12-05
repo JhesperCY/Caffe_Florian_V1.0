@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel de administración - Caffè Florian')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: topbar}"></div>
+  <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+  <main class="container my-5">
+    <nav th:replace="~{admin/navegacion :: menu('dashboard')}"></nav>
+    <h1 class="display-6 fw-semibold mb-4">Panel de administración</h1>
+
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+      <div class="col">
+        <a class="card card-body h-100 shadow-sm text-body text-decoration-none" th:href="@{/admin/productos}">
+          <span class="text-secondary">Productos activos</span>
+          <strong class="fs-2" th:text="${resumen['productos']}">0</strong>
+        </a>
+      </div>
+      <div class="col">
+        <a class="card card-body h-100 shadow-sm text-body text-decoration-none" th:href="@{/admin/pedidos}">
+          <span class="text-secondary">Pedidos abiertos</span>
+          <strong class="fs-2" th:text="${resumen['pedidos']}">0</strong>
+        </a>
+      </div>
+      <div class="col">
+        <a class="card card-body h-100 shadow-sm text-body text-decoration-none" th:href="@{/admin/usuarios}">
+          <span class="text-secondary">Usuarios activos</span>
+          <strong class="fs-2" th:text="${resumen['usuarios']}">0</strong>
+        </a>
+      </div>
+      <div class="col">
+        <a class="card card-body h-100 shadow-sm text-body text-decoration-none" th:href="@{/admin/contacto}">
+          <span class="text-secondary">Mensajes recibidos</span>
+          <strong class="fs-2" th:text="${resumen['mensajes']}">0</strong>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <section class="col-lg-8" aria-labelledby="recientesTitulo">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+            <h2 class="h5 mb-0" id="recientesTitulo">Últimos pedidos</h2>
+            <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/pedidos}">Ver pedidos</a>
+          </div>
+          <p class="m-3 text-secondary" th:if="${#lists.isEmpty(pedidosRecientes)}">Todavía no hay pedidos.</p>
+          <div class="table-responsive" th:unless="${#lists.isEmpty(pedidosRecientes)}">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Estado</th><th scope="col" class="text-end">Total</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="p : ${pedidosRecientes}">
+                  <td class="text-nowrap"><strong th:text="'#' + ${p.id}"></strong>
+                    <small class="d-block text-secondary" th:text="${p.fecha}"></small></td>
+                  <td class="text-break" th:text="${p.correo}"></td>
+                  <td><span class="badge text-bg-light" th:text="${p.estado.replace('_', ' ')}"></span></td>
+                  <td class="text-end text-nowrap" th:text="'S/ ' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="col-lg-4" aria-labelledby="stockTitulo">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-1" id="stockTitulo">Stock bajo</h2>
+            <p class="small text-secondary mb-0">Productos activos con cinco unidades o menos</p>
+          </div>
+          <p class="m-3 text-secondary" th:if="${#lists.isEmpty(stockBajo)}">No hay productos activos con stock bajo.</p>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-3" th:each="p : ${stockBajo}">
+              <a class="link-dark" th:href="@{/admin/productos/editar/{id}(id=${p['id_producto']})}" th:text="${p['nombre']}"></a>
+              <span class="badge text-bg-warning rounded-pill" th:text="${p['stock']}"></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="_csrf" th:content="${_csrf?.token}" />
   <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
-  <meta name="usuario-logueado" th:content="${usuarioActual != null}" />
+  <meta name="usuario-id" th:content="${usuarioActual?.idUsuario}" />
   <title th:text="${titulo}">Caffe Florian</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -18,11 +18,6 @@
       <div>
         <i class="fa-solid fa-phone"></i> +51 987 654 321
         <i class="fa-solid fa-envelope ms-3"></i> contacto@caffeflorian.com
-      </div>
-      <div>
-        <a href="#" class="text-white me-2"><i class="fa-brands fa-facebook"></i></a>
-        <a href="#" class="text-white me-2"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#" class="text-white"><i class="fa-brands fa-tiktok"></i></a>
       </div>
     </div>
   </div>
@@ -42,9 +37,11 @@
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="/mis-pedidos">Mis pedidos</a></li>
               <li th:if="${usuarioActual.admin}"><hr class="dropdown-divider"></li>
+              <li th:if="${usuarioActual.admin}"><a class="dropdown-item" th:href="@{/admin}">Panel de administración</a></li>
               <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/productos">Administrar productos</a></li>
               <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/pedidos">Todos los pedidos</a></li>
               <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/usuarios">Usuarios</a></li>
+              <li th:if="${usuarioActual.admin}"><a class="dropdown-item" href="/admin/contacto">Mensajes de contacto</a></li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item">Cerrar sesion</button></form>
@@ -87,9 +84,7 @@
                 Utilidades
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="#">Rastrear mi pedido</a></li>
-                <li><a class="dropdown-item" href="#">Preguntas frecuentes</a></li>
-                <li><a class="dropdown-item" href="#">Politica de devoluciones</a></li>
+                <li><a class="dropdown-item" th:href="@{/mis-pedidos}">Rastrear mi pedido</a></li>
                 <li><a class="dropdown-item" href="/nosotros" th:classappend="${activo == 'nosotros'} ? 'active'">Sobre Nosotros</a></li>
               </ul>
             </li>
@@ -188,18 +183,51 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <h6>Forma de Entrega</h6>
-          <p class="border rounded p-2"><i class="fa-solid fa-location-dot me-2"></i>Av. Los Cafetales 123, Lima</p>
+          <div class="mb-3">
+            <label class="form-label" for="direccionEntrega">Dirección de entrega o del evento</label>
+            <input class="form-control" id="direccionEntrega" autocomplete="street-address" maxlength="200" required>
+          </div>
+          <fieldset>
+            <legend class="fs-6">Medio de pago</legend>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="medioPago" id="pagoYape" value="YAPE">
+              <label class="form-check-label" for="pagoYape">Yape</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="medioPago" id="pagoTarjeta" value="TARJETA">
+              <label class="form-check-label" for="pagoTarjeta">Tarjeta</label>
+              <span id="tarjetaResumen" class="text-muted ms-2" aria-live="polite"></span>
+            </div>
+          </fieldset>
 
-          <h6 class="mt-3">Medios de Pago</h6>
-          <div id="medioPagoLista"></div>
-          <button type="button" class="btn btn-outline-dark btn-sm mt-2" onclick="abrirNuevaTarjeta()">
-            <i class="fa-solid fa-plus me-1"></i>Agregar nueva tarjeta
-          </button>
+          <div id="panelTarjeta" class="border rounded p-3 mt-3" hidden>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="btnCambiarTarjeta" hidden>Cambiar tarjeta</button>
+            <div id="datosTarjeta" hidden>
+              <div class="mb-3">
+                <label class="form-label" for="tarjetaNumero">Número de tarjeta</label>
+                <input class="form-control" id="tarjetaNumero" inputmode="numeric" autocomplete="off"
+                       maxlength="19" placeholder="0000 0000 0000 0000">
+              </div>
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label" for="tarjetaVence">Vencimiento</label>
+                  <input class="form-control" id="tarjetaVence" inputmode="numeric" autocomplete="off" maxlength="5"
+                         placeholder="MM/AA">
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="tarjetaCodigo">Código de seguridad</label>
+                  <input type="password" class="form-control" id="tarjetaCodigo" inputmode="numeric" autocomplete="off"
+                         maxlength="3" placeholder="•••">
+                </div>
+              </div>
+              <p class="text-muted small mt-3 mb-2">Usa datos ficticios. Solo se guardan los últimos cuatro dígitos.</p>
+              <button type="button" class="btn btn-outline-dark btn-sm" id="btnGuardarTarjeta">Guardar tarjeta</button>
+            </div>
+          </div>
 
-          <h6 class="mt-3">Facturacion</h6>
-          <p class="text-muted small">Se emitira una boleta de venta electronica a nombre del cliente.</p>
-
+          <p id="avisoCompra" class="alert alert-info py-2" role="status" hidden></p>
+          <button type="button" id="btnVerResumenActualizado" class="btn btn-outline-dark btn-sm"
+                  onclick="volverAlResumen()" hidden>Ver resumen actualizado</button>
           <hr>
           <div class="d-flex justify-content-between">
             <strong>Total a pagar:</strong>
@@ -207,42 +235,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-cafe" id="btnPagarFinalizar" onclick="confirmarPago()" disabled>Pagar y
-            Finalizar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="modalNuevaTarjeta" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header bg-cafe-oscuro text-white">
-          <h5 class="modal-title">Agregar Nueva Tarjeta</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label">Numero de tarjeta</label>
-            <input type="text" class="form-control" id="tarjetaNumero" maxlength="19" placeholder="0000 0000 0000 0000">
-          </div>
-          <div class="mb-2">
-            <label class="form-label">Nombre del titular</label>
-            <input type="text" class="form-control" id="tarjetaTitular" placeholder="Ej: Maria Lopez">
-          </div>
-          <div class="row">
-            <div class="col-6 mb-2">
-              <label class="form-label">Vencimiento</label>
-              <input type="text" class="form-control" id="tarjetaVencimiento" placeholder="MM/AA">
-            </div>
-            <div class="col-6 mb-2">
-              <label class="form-label">Codigo de seguridad</label>
-              <input type="text" class="form-control" id="tarjetaCvv" maxlength="3" placeholder="000">
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-cafe" onclick="guardarTarjeta()">Continuar</button>
+          <button type="button" class="btn btn-cafe" id="btnPagarFinalizar" onclick="confirmarPago()">Confirmar compra</button>
         </div>
       </div>
     </div>
@@ -253,11 +246,14 @@
       <div class="modal-content text-center">
         <div class="modal-body py-5">
           <i class="fa-solid fa-circle-check text-success fa-4x mb-3"></i>
-          <h4>Compra Realizada con Exito</h4>
+          <h4>Compra registrada</h4>
           <p class="text-muted">Gracias por tu compra en Caffe Florian</p>
-          <button type="button" class="btn btn-cafe" onclick="descargarComprobantePDF()">
-            <i class="fa-solid fa-file-pdf me-2"></i>Descargar Comprobante
-          </button>
+          <p id="pedidoConfirmado" class="fw-semibold"></p>
+          <div class="d-flex justify-content-center flex-wrap gap-2">
+            <a id="descargarBoleta" class="btn btn-cafe"><i class="fa-solid fa-file-pdf me-2"></i>Descargar boleta PDF</a>
+            <a class="btn btn-outline-dark" th:href="@{/mis-pedidos}">Ver mis pedidos</a>
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Seguir comprando</button>
+          </div>
         </div>
       </div>
     </div>
@@ -266,7 +262,6 @@
 
 <th:block th:fragment="scripts">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script th:src="@{/assets/js/library-catalogo.js}"></script>
   <script th:src="@{/assets/js/checkout.js}"></script>
 </th:block>

@@ -67,7 +67,7 @@
 
             <div class="d-flex gap-2" th:if="${p.configurable}">
               <button type="button" class="btn btn-agregar btn-sm w-100" data-bs-toggle="modal"
-                      th:attr="data-bs-target=${p.modalTarget},data-producto-id=${p.idProducto}">Personalizar pedido</button>
+                      th:attr="data-bs-target=${p.modalTarget},data-producto-id=${p.idProducto},data-stock=${p.controlaStock ? p.stock : ''}" th:disabled="${!p.disponible}">Personalizar pedido</button>
             </div>
 
             <div class="d-flex gap-2" th:unless="${p.configurable}">
@@ -150,5 +150,6 @@
   <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
   <script th:src="@{/assets/js/filtro.js}"></script>
   <script th:src="@{/assets/js/catalogo-dinamico.js}"></script>
+  <script th:src="@{/assets/js/catering.js}"></script>
 </body>
 </html>

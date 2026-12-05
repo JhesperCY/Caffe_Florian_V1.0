@@ -6,7 +6,6 @@
   <header th:replace="~{fragments/layout :: navbar('contacto')}"></header>
 
 <main>
-  <main>
     <div class="container mt-5 mb-5">
       <h2 class="text-center mb-4">Contactanos</h2>
       <div class="row">
@@ -24,10 +23,6 @@
           <p class="mb-1">Lunes a Viernes: 7:00am - 9:00pm</p>
           <p>Sabado y Domingo: 8:00am - 10:00pm</p>
 
-          <h5>Siguenos</h5>
-          <a href="#" class="text-dark me-3"><i class="fa-brands fa-facebook fa-2x"></i></a>
-          <a href="#" class="text-dark me-3"><i class="fa-brands fa-instagram fa-2x"></i></a>
-          <a href="#" class="text-dark"><i class="fa-brands fa-tiktok fa-2x"></i></a>
         </div>
 
         <div class="col-md-6 mb-4">
@@ -41,27 +36,31 @@
 
         <h2 class="text-center mb-4">Contactate con Nosotros</h2>
 
-        <form>
+        <div class="alert alert-success" th:if="${contactoEnviado}">Tu mensaje quedó registrado.</div>
+        <form method="post" th:action="@{/contacto}" th:object="${contacto}">
+          <ul class="alert alert-danger ps-4" th:if="${#fields.hasErrors('*')}">
+            <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
+          </ul>
           <div class="row">
             <div class="col-md-6">
               <div class="form-floating mb-2">
-                <input class="form-control" type="text" id="campo_nombre" name="nombre" />
-                <label class="form-label" for="campo_nombre">Nombre completo</label>
+                <input class="form-control" type="text" th:field="*{nombre}" maxlength="80" required />
+                <label class="form-label" for="nombre">Nombre completo</label>
               </div>
 
               <div class="form-floating mb-2">
-                <input class="form-control" type="email" id="campo_correo" name="correo" />
-                <label class="form-label" for="campo_correo">Correo electronico</label>
+                <input class="form-control" type="email" th:field="*{correo}" maxlength="120" required />
+                <label class="form-label" for="correo">Correo electronico</label>
               </div>
 
               <div class="form-floating mb-2">
-                <input class="form-control" type="tel" id="campo_telefono" name="telefono" />
-                <label class="form-label" for="campo_telefono">Telefono</label>
+                <input class="form-control" type="tel" th:field="*{telefono}" maxlength="20" />
+                <label class="form-label" for="telefono">Telefono</label>
               </div>
 
               <div class="form-floating mb-2">
-                <select class="form-select" id="campo_motivo" name="motivo">
-                  <option value="" selected disabled>
+                <select class="form-select" th:field="*{motivo}" required>
+                  <option value="" disabled>
                     Selecciona un motivo
                   </option>
                   <option value="consulta">Consulta</option>
@@ -71,34 +70,34 @@
                   <option value="sugerencia">Sugerencia</option>
                   <option value="otro">Otro</option>
                 </select>
-                <label class="form-label" for="campo_motivo">Motivo de contacto</label>
+                <label class="form-label" for="motivo">Motivo de contacto</label>
               </div>
 
               <div class="form-floating mb-2">
-                <input class="form-control" type="date" id="campo_fecha" name="fecha" />
-                <label class="form-label" for="campo_fecha">Fecha</label>
+                <input class="form-control" type="date" th:field="*{fecha}" />
+                <label class="form-label" for="fecha">Fecha</label>
               </div>
 
               <div class="form-floating mb-2">
-                <input class="form-control" type="time" id="campo_hora" name="hora" />
-                <label class="form-label" for="campo_hora">Hora</label>
+                <input class="form-control" type="time" th:field="*{hora}" />
+                <label class="form-label" for="hora">Hora</label>
               </div>
 
               <div class="form-floating mb-2">
-                <input class="form-control" type="number" id="campo_personas" name="personas" min="1" max="20" />
-                <label class="form-label" for="campo_personas">Cantidad de personas</label>
+                <input class="form-control" type="number" th:field="*{personas}" min="1" max="20" />
+                <label class="form-label" for="personas">Cantidad de personas</label>
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-floating mb-2">
-                <textarea class="form-control" id="campo_mensaje" name="mensaje" style="height: 408px"></textarea>
-                <label class="form-label" for="campo_mensaje">Mensaje</label>
+                <textarea class="form-control" th:field="*{mensaje}" maxlength="2000" required style="height: 408px"></textarea>
+                <label class="form-label" for="mensaje">Mensaje</label>
               </div>
 
               <div class="form-check mb-3">
-                <input class="form-check-input" id="check1" type="checkbox" />
-                <label class="form-check-label" for="check1">He leido y acepto los
+                <input class="form-check-input" id="aceptado" type="checkbox" th:field="*{aceptado}" required />
+                <label class="form-check-label" for="aceptado">He leido y acepto los
                   <a class="link-dark" target="_blank" href="https://www.utp.edu.pe/web/politicas-privacidad">terminos y
                     condiciones</a>
                   de privacidad acerca del tratamiento de mis datos
@@ -111,9 +110,6 @@
         </form>
       </section>
     </div>
-  </main>
-
-  
 </main>
 
   <footer th:replace="~{fragments/layout :: footer}"></footer>

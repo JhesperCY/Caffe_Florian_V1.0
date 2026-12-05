@@ -1,9 +1,10 @@
 package com.proyecto.Caffe_Florian.controller;
 
-import com.proyecto.Caffe_Florian.repository.UsuarioRepository;
 import com.proyecto.Caffe_Florian.security.UsuarioPrincipal;
 import com.proyecto.Caffe_Florian.service.PedidoConsultaService;
 import com.proyecto.Caffe_Florian.service.PedidoService;
+import com.proyecto.Caffe_Florian.vista.PedidoVista;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,19 +21,18 @@ public class AdminPedidoController {
 
     private final PedidoConsultaService consultaService;
     private final PedidoService pedidoService;
-    private final UsuarioRepository usuarioRepository;
 
     public AdminPedidoController(PedidoConsultaService consultaService,
-                                 PedidoService pedidoService,
-                                 UsuarioRepository usuarioRepository) {
+                                 PedidoService pedidoService) {
         this.consultaService = consultaService;
         this.pedidoService = pedidoService;
-        this.usuarioRepository = usuarioRepository;
     }
 
     @GetMapping("/pedidos")
-    public String pedidos(Model model) {
-        model.addAttribute("pedidos", consultaService.todos());
+    public String pedidos(@RequestParam(defaultValue = "0") int pagina, Model model) {
+        Page<PedidoVista> resultado = consultaService.todos(Math.max(0, pagina));
+        model.addAttribute("pagina", resultado);
+        model.addAttribute("pedidos", resultado.getContent());
         return "admin/pedidos";
     }
 
@@ -48,11 +48,5 @@ public class AdminPedidoController {
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/pedidos";
-    }
-
-    @GetMapping("/usuarios")
-    public String usuarios(Model model) {
-        model.addAttribute("usuarios", usuarioRepository.findAllByOrderByIdUsuarioAsc());
-        return "admin/usuarios";
     }
 }

@@ -6,6 +6,7 @@
   <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
 
   <main class="container my-5">
+    <nav th:replace="~{admin/navegacion :: menu('productos')}"></nav>
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h2 class="mb-0">Administrar productos</h2>
       <a th:href="@{/admin/productos/nuevo}" class="btn btn-cafe"><i class="fa-solid fa-plus me-1"></i>Nuevo producto</a>

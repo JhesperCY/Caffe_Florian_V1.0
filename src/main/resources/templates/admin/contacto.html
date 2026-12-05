@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mensajes de contacto')}"></head>
+<body>
+  <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+  <main class="container py-4">
+    <nav th:replace="~{admin/navegacion :: menu('contacto')}"></nav>
+    <h1 class="h3 mb-4">Mensajes de contacto</h1>
+    <p th:if="${#lists.isEmpty(mensajes)}">Todavía no hay mensajes.</p>
+    <article class="card mb-3" th:each="mensaje : ${mensajes}">
+      <div class="card-body">
+        <h2 class="h5" th:text="${mensaje['nombre']}"></h2>
+        <p class="text-muted small">
+          <span th:text="${mensaje['correo']}"></span>
+          <span th:text="${mensaje['telefono']}"></span>
+          · <span th:text="${mensaje['recibido']}"></span>
+        </p>
+        <p><strong>Motivo</strong> <span th:text="${mensaje['motivo']}"></span></p>
+        <p th:if="${mensaje['fecha'] != null or mensaje['hora'] != null or mensaje['personas'] != null}">
+          <span th:text="${mensaje['fecha']}"></span>
+          <span th:text="${mensaje['hora']}"></span>
+          <span th:if="${mensaje['personas'] != null}" th:text="${mensaje['personas'] + ' personas'}"></span>
+        </p>
+        <div style="white-space: pre-wrap" th:text="${mensaje['mensaje']}"></div>
+      </div>
+    </article>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: carrito}"></div>
+  <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

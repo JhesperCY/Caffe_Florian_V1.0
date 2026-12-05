@@ -6,6 +6,7 @@
   <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
 
   <main class="container my-5">
+    <nav th:replace="~{admin/navegacion :: menu('pedidos')}"></nav>
     <h2 class="mb-3">Todos los pedidos</h2>
 
     <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Mensaje</div>
@@ -23,6 +24,7 @@
             <td th:text="${p.fecha}">fecha</td>
             <td th:text="${p.cliente}">correo</td>
             <td>
+              <div class="small text-muted" th:text="${p.direccion}"></div>
               <details>
                 <summary th:text="${#lists.size(p.items)} + ' producto(s)'">1 producto(s)</summary>
                 <ul class="mb-0 ps-3">
@@ -48,6 +50,13 @@
         </tbody>
       </table>
     </div>
+    <nav class="d-flex gap-3 align-items-center" aria-label="Paginación de pedidos" th:if="${pagina.hasPrevious() or pagina.hasNext()}">
+      <a class="btn btn-outline-dark btn-sm" th:if="${pagina.hasPrevious()}"
+         th:href="@{/admin/pedidos(pagina=${pagina.number - 1})}">Anterior</a>
+      <span th:text="'Página ' + ${pagina.number + 1}"></span>
+      <a class="btn btn-outline-dark btn-sm" th:if="${pagina.hasNext()}"
+         th:href="@{/admin/pedidos(pagina=${pagina.number + 1})}">Siguiente</a>
+    </nav>
   </main>
 
   <footer th:replace="~{fragments/layout :: footer}"></footer>

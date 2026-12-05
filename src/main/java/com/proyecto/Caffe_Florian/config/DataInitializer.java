@@ -36,7 +36,7 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("[Caffe Florian] Falta app.admin.password en application.properties: no se crea el administrador.");
             return;
         }
-        if (usuarioRepository.existsByEmail(email)) {
+        if (usuarioRepository.existsByRolNombreAndActivoTrue("ADMIN") || usuarioRepository.existsByEmail(email)) {
             return;
         }
         Rol rolAdmin = rolRepository.findByNombre("ADMIN")

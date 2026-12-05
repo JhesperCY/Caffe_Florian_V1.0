@@ -39,11 +39,6 @@ footer h5 {
     color: #d1a054 !important;
 }
 
-.imgcarrusel {
-    height: 600px;
-    object-fit: cover;
-}
-
 .card {
     position: relative;
 }
@@ -207,31 +202,6 @@ footer h5 {
     bottom: 0;
     left: 20%;
     z-index: 3;
-}
-
-.producto-estrella img {
-    width: 100%;
-    height: 140px;
-    object-fit: cover;
-    border-radius: 8px;
-}
-
-.testimonio-card {
-    background-color: #2a2320;
-    border-radius: 10px;
-    overflow: hidden;
-    height: 100%;
-}
-
-.testimonio-img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    display: block;
-}
-
-.testimonio-info {
-    padding: 20px;
 }
 
 .testimonios-stack {

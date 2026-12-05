@@ -7,7 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "detalle_pedido")
@@ -33,6 +32,9 @@ public class DetallePedido {
     private BigDecimal precioUnitario;
 
     private Integer cantidad;
+
+    @Column(name = "stock_descontado")
+    private Integer stockDescontado;
 
     private BigDecimal subtotal;
 
@@ -90,6 +92,14 @@ public class DetallePedido {
 
     public void setCantidad(Integer cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public Integer getStockDescontado() {
+        return stockDescontado;
+    }
+
+    public void setStockDescontado(Integer stockDescontado) {
+        this.stockDescontado = stockDescontado;
     }
 
     public BigDecimal getSubtotal() {

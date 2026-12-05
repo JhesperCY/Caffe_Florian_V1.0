@@ -23,6 +23,11 @@
         </h2>
         <div th:id="'pedido' + ${p.idPedido}" class="accordion-collapse collapse" data-bs-parent="#accPedidos">
           <div class="accordion-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <p class="small text-muted mb-2" th:text="'Dirección: ' + ${p.direccion}"></p>
+              <a th:if="${p.boletaDisponible}" th:href="@{/mis-pedidos/{id}/boleta.pdf(id=${p.idPedido})}"
+                 class="btn btn-outline-dark btn-sm"><i class="fa-solid fa-file-pdf me-2"></i>Descargar boleta PDF</a>
+            </div>
             <div class="row">
               <div class="col-md-7">
                 <h6>Productos</h6>

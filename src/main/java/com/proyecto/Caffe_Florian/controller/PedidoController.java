@@ -1,9 +1,12 @@
 package com.proyecto.Caffe_Florian.controller;
 
+import com.proyecto.Caffe_Florian.dto.Cotizacion;
+import com.proyecto.Caffe_Florian.dto.ItemRequest;
 import com.proyecto.Caffe_Florian.dto.PedidoRequest;
 import com.proyecto.Caffe_Florian.dto.PedidoResponse;
 import com.proyecto.Caffe_Florian.security.UsuarioPrincipal;
 import com.proyecto.Caffe_Florian.service.PedidoService;
+import com.proyecto.Caffe_Florian.service.PrecioCambiadoException;
 import com.proyecto.Caffe_Florian.service.StockInsuficienteException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,6 +33,17 @@ public class PedidoController {
     @PostMapping
     public PedidoResponse crear(@RequestBody PedidoRequest request, @AuthenticationPrincipal UsuarioPrincipal usuario) {
         return pedidoService.crear(request, usuario.getIdUsuario());
+    }
+
+    @PostMapping("/cotizacion")
+    public Cotizacion cotizar(@RequestBody List<ItemRequest> items) {
+        return pedidoService.cotizar(items);
+    }
+
+    @ExceptionHandler(PrecioCambiadoException.class)
+    public ResponseEntity<Map<String, Object>> precioCambiado(PrecioCambiadoException error) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("mensaje", error.getMessage(), "cotizacion", error.getCotizacion()));
     }
 
     @ExceptionHandler(StockInsuficienteException.class)
